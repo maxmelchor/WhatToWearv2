@@ -239,14 +239,18 @@
       background: #dbeafe;
     }
 
-    .shop-bar {
-      display: flex;
+    .shop-controls {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
       gap: 8px;
+      align-items: end;
       margin-top: 10px;
     }
 
-    .shop-bar input {
-      flex: 1;
+    @media (max-width: 680px) {
+      .shop-controls {
+        grid-template-columns: 1fr;
+      }
     }
 
     .product-grid {
@@ -448,11 +452,26 @@
 
       <section class="card">
         <h2>3. Where to Purchase (Complete the Outfit)</h2>
-        <p class="muted" style="margin-top:0;">Search for missing pieces to round out your look, or click a suggested piece below.</p>
+        <p class="muted" style="margin-top:0;">Search for missing pieces to round out your look, pick a price range, or click a suggested piece below.</p>
         <div id="suggestedShopChips" class="pill-list"></div>
-        <form id="shopSearchForm" class="shop-bar">
-          <input id="shopQuery" type="text" placeholder="e.g., men's navy blazer, leather loafers, chinos" required />
-          <button type="submit" class="btn-primary">Search Listings</button>
+        <form id="shopSearchForm" class="shop-controls">
+          <div>
+            <label for="shopQuery">Item Query</label>
+            <input id="shopQuery" type="text" placeholder="e.g., men's navy blazer, leather loafers, chinos" required />
+          </div>
+          <div>
+            <label for="priceRange">Price Range</label>
+            <select id="priceRange">
+              <option value="any" selected>Any Price</option>
+              <option value="0-50">Under $50</option>
+              <option value="50-100">$50 – $100</option>
+              <option value="100-200">$100 – $200</option>
+              <option value="200+">$200+</option>
+            </select>
+          </div>
+          <div>
+            <button type="submit" class="btn-primary">Search Listings</button>
+          </div>
         </form>
         <div id="shopStatus" class="mt-12"></div>
         <div id="shopResults" class="product-grid"></div>
@@ -757,6 +776,62 @@
     }
 
     let latestOutfits = [];
+    let lastShopItems = [];
+    let lastShopQuery = "";
+
+    function parsePriceNumber(priceStr) {
+      if (typeof priceStr === "number") return priceStr;
+      if (!priceStr) return null;
+      const match = String(priceStr).replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
+      return match ? Number(match[1]) : null;
+    }
+
+    function matchesPriceRange(item, rangeKey) {
+      if (!rangeKey || rangeKey === "any") return true;
+      const val = parsePriceNumber(item.price);
+      if (val === null) return false;
+      if (rangeKey === "0-50") return val < 50;
+      if (rangeKey === "50-100") return val >= 50 && val <= 100;
+      if (rangeKey === "100-200") return val > 100 && val <= 200;
+      if (rangeKey === "200+") return val > 200;
+      return true;
+    }
+
+    function renderFilteredListings() {
+      const rangeKey = document.getElementById("priceRange").value;
+      const statusEl = document.getElementById("shopStatus");
+      const resultsEl = document.getElementById("shopResults");
+
+      if (!lastShopItems.length) return;
+
+      const filtered = lastShopItems.filter(item => matchesPriceRange(item, rangeKey));
+      const rangeSelect = document.getElementById("priceRange");
+      const rangeLabel = rangeSelect.options[rangeSelect.selectedIndex].text;
+
+      if (!filtered.length) {
+        statusEl.innerHTML = `<div class="banner banner-warn">No listings for "${escapeHtml(lastShopQuery)}" in the "${escapeHtml(rangeLabel)}" range. Try "Any Price" or another price tier.</div>`;
+        resultsEl.innerHTML = "";
+        return;
+      }
+
+      statusEl.innerHTML = rangeKey === "any"
+        ? ""
+        : `<p class="muted">Showing ${filtered.length} listing(s) in <strong>${escapeHtml(rangeLabel)}</strong> for "${escapeHtml(lastShopQuery)}".</p>`;
+
+      resultsEl.innerHTML = filtered.map(item => `
+        <div class="product-card">
+          <div>
+            ${item.thumbnail ? `<img class="product-thumb" src="${escapeHtml(item.thumbnail)}" alt="${escapeHtml(item.title)}" loading="lazy" />` : ""}
+            <div class="product-title" style="margin-top:8px;">${escapeHtml(item.title)}</div>
+            <div class="product-meta">${escapeHtml(item.source || "Retailer")}${item.rating ? ` · ★ ${escapeHtml(item.rating)}` : ""}</div>
+          </div>
+          <div>
+            <div class="product-price" style="margin-bottom:6px;">${escapeHtml(item.price || "Check price")}</div>
+            <a class="product-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">View Listing</a>
+          </div>
+        </div>
+      `).join("");
+    }
 
     function renderShopChips(occasion, style, weather) {
       const profile = resolveDressCode(occasion);
@@ -788,27 +863,15 @@
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const items = data.items || [];
+        lastShopQuery = cleanQuery;
+        lastShopItems = data.items || [];
 
-        if (!items.length) {
+        if (!lastShopItems.length) {
           statusEl.innerHTML = `<div class="banner banner-warn">No listings found for "${escapeHtml(cleanQuery)}". Try a broader search term.</div>`;
           return;
         }
 
-        statusEl.innerHTML = "";
-        resultsEl.innerHTML = items.map(item => `
-          <div class="product-card">
-            <div>
-              ${item.thumbnail ? `<img class="product-thumb" src="${escapeHtml(item.thumbnail)}" alt="${escapeHtml(item.title)}" loading="lazy" />` : ""}
-              <div class="product-title" style="margin-top:8px;">${escapeHtml(item.title)}</div>
-              <div class="product-meta">${escapeHtml(item.source || "Retailer")}${item.rating ? ` · ★ ${escapeHtml(item.rating)}` : ""}</div>
-            </div>
-            <div>
-              <div class="product-price" style="margin-bottom:6px;">${escapeHtml(item.price || "Check price")}</div>
-              <a class="product-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">View Listing</a>
-            </div>
-          </div>
-        `).join("");
+        renderFilteredListings();
       } catch (err) {
         statusEl.innerHTML = `<div class="banner banner-warn">Could not fetch listings (${escapeHtml(err.message)}). Verify SERPAPI_KEY is saved in Cloudflare Secrets.</div>`;
       }
@@ -817,6 +880,10 @@
     document.getElementById("shopSearchForm").addEventListener("submit", (e) => {
       e.preventDefault();
       runShopSearch(document.getElementById("shopQuery").value);
+    });
+
+    document.getElementById("priceRange").addEventListener("change", () => {
+      renderFilteredListings();
     });
 
     function renderWardrobe() {
