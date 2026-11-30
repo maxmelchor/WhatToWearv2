@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What To Wear — MVP</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #14171f;
+      --muted: #5c6475;
+      --border: #e2e6ee;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .api-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .api-bar input {
+      width: 220px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    main {
+      max-width: 1160px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #eef1f6;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #e1e6ef;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    .mt-12 {
+      margin-top: 12px;
+    }
+
+    .mt-16 {
+      margin-top: 16px;
+    }
+
+    .banner {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      margin-bottom: 14px;
+    }
+
+    .banner-info {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+    }
+
+    .banner-warn {
+      background: var(--warn-bg);
+      border: 1px solid #fde68a;
+      color: var(--warn-text);
+    }
+
+    .banner-success {
+      background: var(--success-bg);
+      border: 1px solid #a7f3d0;
+      color: var(--success-text);
+    }
+
+    .outfit-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+      background: #fcfcfd;
+    }
+
+    .outfit-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .outfit-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .pill {
+      background: #eef2ff;
+      color: #1e40af;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .wardrobe-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .wardrobe-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+
+    .badge-unclassified {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .saved-item {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 0;
+      font-size: 0.86rem;
+    }
+
+    .saved-item:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>What To Wear</h1>
+      <p>Occasion dress-code guidance + closet outfit recommendations</p>
+    </div>
+    <div class="api-bar">
+      <label for="apiBase" style="margin:0;">API URL:</label>
+      <input id="apiBase" type="text" value="http://127.0.0.1:8000" />
+      <button class="btn-secondary btn-sm" onclick="refreshAll()">Connect</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: Occasion & Recommendations -->
+    <div class="stack">
+      <section class="card">
+        <h2>1. Plan Your Outfit</h2>
+        <form id="recommendForm" class="grid-2">
+          <div>
+            <label for="occasion">Occasion</label>
+            <input id="occasion" type="text" value="job interview" required />
+          </div>
+          <div>
+            <label for="location">Location</label>
+            <input id="location" type="text" value="San Antonio, TX" required />
+          </div>
+          <div>
+            <label for="temperature">Temperature (°F)</label>
+            <input id="temperature" type="number" value="72" required />
+          </div>
+          <div>
+            <label for="weather">Weather Condition</label>
+            <select id="weather">
+              <option value="clear" selected>Clear</option>
+              <option value="rain">Rain</option>
+              <option value="windy">Windy</option>
+              <option value="hot">Hot</option>
+              <option value="cold">Cold</option>
+            </select>
+          </div>
+          <div>
+            <label for="style">Preferred Style (optional)</label>
+            <input id="style" type="text" placeholder="e.g., classic, minimalist, relaxed" />
+          </div>
+          <div>
+            <label for="notes">Notes (optional)</label>
+            <input id="notes" type="text" placeholder="e.g., outdoor patio, client lunch" />
+          </div>
+          <div style="grid-column: 1 / -1;" class="mt-12">
+            <button type="submit" class="btn-primary">Get Outfit Recommendations</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" id="resultsSection">
+        <h2>2. Recommendations &amp; Dress Code</h2>
+        <div id="statusBanner"></div>
+        <div id="guidanceBox"></div>
+        <div id="outfitsList">
+          <p class="muted">Submit an occasion above to generate outfit options from your closet.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3. Quick Feedback</h2>
+        <form id="feedbackForm" class="grid-2">
+          <div>
+            <label for="fbOption">Outfit Option #</label>
+            <input id="fbOption" type="number" min="1" max="5" value="1" />
+          </div>
+          <div>
+            <label for="fbAccepted">Accepted Outfit?</label>
+            <select id="fbAccepted">
+              <option value="true" selected>Yes — picked this outfit</option>
+              <option value="false">No — skipped</option>
+            </select>
+          </div>
+          <div>
+            <label for="fbFlagged">Flag as Inaccurate?</label>
+            <select id="fbFlagged">
+              <option value="false" selected>No</option>
+              <option value="true">Yes — inaccurate suggestion</option>
+            </select>
+          </div>
+          <div>
+            <label for="fbComment">Comment (optional)</label>
+            <input id="fbComment" type="text" placeholder="Too formal, great weather match, etc." />
+          </div>
+          <div style="grid-column: 1 / -1;" class="mt-12">
+            <button type="submit" class="btn-secondary">Submit Feedback</button>
+          </div>
+        </form>
+        <div id="feedbackStatus" class="mt-12"></div>
+      </section>
+    </div>
+
+    <!-- Right Column: Closet & Saved Outfits -->
+    <div class="stack">
+      <section class="card">
+        <h2>Your Closet</h2>
+        <div id="wardrobeList" class="wardrobe-list">
+          <p class="muted">Loading wardrobe...</p>
+        </div>
+
+        <h3 style="font-size:0.95rem; margin:18px 0 10px;">Add Clothing Item</h3>
+        <form id="addItemForm" class="grid-2">
+          <div>
+            <label for="itemName">Item Name</label>
+            <input id="itemName" type="text" placeholder="e.g., Navy Chinos" required />
+          </div>
+          <div>
+            <label for="itemCategory">Category</label>
+            <select id="itemCategory">
+              <option value="top">Top</option>
+              <option value="bottom">Bottom</option>
+              <option value="outerwear">Outerwear</option>
+              <option value="footwear">Footwear</option>
+              <option value="dress_or_suit">Dress or Suit</option>
+              <option value="accessory">Accessory</option>
+              <option value="unclassified">Unclassified (test fallback)</option>
+            </select>
+          </div>
+          <div>
+            <label for="itemFormality">Formality (1–5)</label>
+            <select id="itemFormality">
+              <option value="1">1 — Casual</option>
+              <option value="2">2 — Smart Casual</option>
+              <option value="3" selected>3 — Business Casual</option>
+              <option value="4">4 — Business Professional</option>
+              <option value="5">5 — Formal</option>
+            </select>
+          </div>
+          <div>
+            <label for="itemWarmth">Warmth (1–5)</label>
+            <select id="itemWarmth">
+              <option value="1">1 — Very Light / Hot</option>
+              <option value="2">2 — Light</option>
+              <option value="3" selected>3 — Medium</option>
+              <option value="4">4 — Warm / Brisk</option>
+              <option value="5">5 — Heavy / Cold</option>
+            </select>
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <label for="itemTags">Style Tags (comma-separated)</label>
+            <input id="itemTags" type="text" placeholder="classic, minimalist" />
+          </div>
+          <div style="grid-column: 1 / -1;" class="mt-12">
+            <button type="submit" class="btn-primary">Add to Closet</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Saved Outfits</h2>
+        <div id="savedOutfitsList">
+          <p class="muted">No saved outfits yet.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let latestOutfits = [];
+
+    function getApiBase() {
+      return document.getElementById("apiBase").value.trim().replace(/\/+$/, "");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadWardrobe() {
+      const container = document.getElementById("wardrobeList");
+      try {
+        const res = await fetch(`${getApiBase()}/wardrobe`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const items = await res.json();
+
+        if (!items.length) {
+          container.innerHTML = `<p class="muted">Your closet is empty.</p>`;
+          return;
+        }
+
+        container.innerHTML = items.map(item => {
+          const isUnclassified = item.category === "unclassified";
+          return `
+            <div class="wardrobe-item">
+              <div>
+                <strong>${escapeHtml(item.name)}</strong>
+                ${isUnclassified ? `<span class="badge-unclassified">Needs Category</span>` : ""}
+                <div class="muted">
+                  ${escapeHtml(item.category)} · formality ${item.formality}/5 · warmth ${item.warmth}/5
+                </div>
+              </div>
+              ${isUnclassified ? `
+                <button class="btn-secondary btn-sm" onclick="quickCategorize('${escapeHtml(item.id)}')">
+                  Categorize
+                </button>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        container.innerHTML = `<div class="banner banner-warn">Could not load wardrobe: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function quickCategorize(itemId) {
+      const category = prompt("Enter category (top, bottom, outerwear, footwear, dress_or_suit, accessory):", "outerwear");
+      if (!category) return;
+      const formality = Number(prompt("Formality (1-5):", "3") || "3");
+      const warmth = Number(prompt("Warmth (1-5):", "3") || "3");
+
+      const res = await fetch(`${getApiBase()}/wardrobe/${encodeURIComponent(itemId)}/categorize`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          category,
+          formality,
+          warmth,
+          style_tags: []
+        })
+      });
+
+      if (res.ok) {
+        await loadWardrobe();
+      } else {
+        alert("Failed to update item category.");
+      }
+    }
+
+    async function loadSavedOutfits() {
+      const container = document.getElementById("savedOutfitsList");
+      try {
+        const res = await fetch(`${getApiBase()}/outfits/saved`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const saved = await res.json();
+
+        if (!saved.length) {
+          container.innerHTML = `<p class="muted">No saved outfits yet.</p>`;
+          return;
+        }
+
+        container.innerHTML = saved.map(o => `
+          <div class="saved-item">
+            <strong>${escapeHtml(o.title)}</strong>
+            <div class="muted">Occasion: ${escapeHtml(o.occasion)} · Items: ${escapeHtml(o.item_ids.join(", "))}</div>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.innerHTML = `<p class="muted">Could not load saved outfits.</p>`;
+      }
+    }
+
+    document.getElementById("recommendForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusBanner = document.getElementById("statusBanner");
+      const guidanceBox = document.getElementById("guidanceBox");
+      const outfitsList = document.getElementById("outfitsList");
+
+      statusBanner.innerHTML = "";
+      guidanceBox.innerHTML = "";
+      outfitsList.innerHTML = `<p class="muted">Generating outfits...</p>`;
+
+      const payload = {
+        occasion: document.getElementById("occasion").value.trim(),
+        location: document.getElementById("location").value.trim(),
+        temperature_f: Number(document.getElementById("temperature").value),
+        weather_condition: document.getElementById("weather").value,
+        preferred_style: document.getElementById("style").value.trim() || null,
+        notes: document.getElementById("notes").value.trim() || null
+      };
+
+      try {
+        const res = await fetch(`${getApiBase()}/recommend`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        latestOutfits = data.outfits || [];
+
+        guidanceBox.innerHTML = `
+          <div class="banner banner-info">
+            <div><strong>Expected Formality:</strong> ${escapeHtml(data.expected_formality)}</div>
+            <div class="mt-12">${escapeHtml(data.dress_code_explanation)}</div>
+            <div class="mt-12"><strong>Weather Note:</strong> ${escapeHtml(data.weather_adjustment_summary)}</div>
+          </div>
+        `;
+
+        if (data.missing_item_guidance) {
+          statusBanner.innerHTML = `
+            <div class="banner banner-warn">${escapeHtml(data.missing_item_guidance)}</div>
+          `;
+        }
+
+        if (!latestOutfits.length) {
+          outfitsList.innerHTML = `<p class="muted">No complete outfits could be formed yet. Add categorized tops, bottoms, and footwear.</p>`;
+          return;
+        }
+
+        outfitsList.innerHTML = latestOutfits.map((outfit, idx) => `
+          <div class="outfit-card">
+            <div class="outfit-header">
+              <span class="outfit-title">${escapeHtml(outfit.title)}</span>
+              <button class="btn-secondary btn-sm" onclick="saveOutfit(${idx})">Save Outfit</button>
+            </div>
+            <div class="pill-list">
+              ${outfit.items.map(item => `<span class="pill">${escapeHtml(item.name)}</span>`).join("")}
+            </div>
+            <p style="margin:6px 0; font-size:0.88rem;">${escapeHtml(outfit.why_it_works)}</p>
+            <p class="muted" style="margin:4px 0 0;">${escapeHtml(outfit.comfort_and_flexibility_note)}</p>
+          </div>
+        `).join("");
+      } catch (err) {
+        outfitsList.innerHTML = `<div class="banner banner-warn">Error getting recommendations: ${escapeHtml(err.message)}</div>`;
+      }
+    });
+
+    async function saveOutfit(index) {
+      const outfit = latestOutfits[index];
+      if (!outfit) return;
+      const occasion = document.getElementById("occasion").value.trim() || "occasion";
+
+      const res = await fetch(`${getApiBase()}/outfits/save`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: `saved-${Date.now()}`,
+          occasion,
+          title: outfit.title,
+          item_ids: outfit.items.map(i => i.id)
+        })
+      });
+
+      if (res.ok) {
+        await loadSavedOutfits();
+        document.getElementById("statusBanner").innerHTML = `
+          <div class="banner banner-success">Saved "${escapeHtml(outfit.title)}" to your saved outfits.</div>
+        `;
+      }
+    }
+
+    document.getElementById("addItemForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rawTags = document.getElementById("itemTags").value;
+      const styleTags = rawTags
+        .split(",")
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      const category = document.getElementById("itemCategory").value;
+      const item = {
+        id: `item-${Date.now()}`,
+        name: document.getElementById("itemName").value.trim(),
+        category,
+        formality: Number(document.getElementById("itemFormality").value),
+        warmth: Number(document.getElementById("itemWarmth").value),
+        colors: [],
+        style_tags: styleTags,
+        ai_confident: category !== "unclassified"
+      };
+
+      const res = await fetch(`${getApiBase()}/wardrobe`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item)
+      });
+
+      if (res.ok) {
+        e.target.reset();
+        await loadWardrobe();
+      } else {
+        alert("Could not add item.");
+      }
+    });
+
+    document.getElementById("feedbackForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fbStatus = document.getElementById("feedbackStatus");
+
+      const payload = {
+        occasion: document.getElementById("occasion").value.trim() || "general",
+        outfit_option_number: Number(document.getElementById("fbOption").value) || null,
+        accepted_outfit: document.getElementById("fbAccepted").value === "true",
+        felt_appropriately_dressed: document.getElementById("fbAccepted").value === "true",
+        flagged_inaccurate: document.getElementById("fbFlagged").value === "true",
+        comment: document.getElementById("fbComment").value.trim() || null
+      };
+
+      const res = await fetch(`${getApiBase()}/feedback`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        fbStatus.innerHTML = `<div class="banner banner-success">Feedback recorded.</div>`;
+        document.getElementById("fbComment").value = "";
+      } else {
+        fbStatus.innerHTML = `<div class="banner banner-warn">Could not submit feedback.</div>`;
+      }
+    });
+
+    function refreshAll() {
+      loadWardrobe();
+      loadSavedOutfits();
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
