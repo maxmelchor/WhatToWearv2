@@ -163,6 +163,25 @@
       margin-top: 12px;
     }
 
+    .weather-bar {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    .weather-bar a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
     .banner {
       padding: 12px 14px;
       border-radius: 8px;
@@ -207,6 +226,18 @@
     .outfit-title {
       font-weight: 700;
       font-size: 0.98rem;
+    }
+
+    .harmony-tag {
+      display: inline-block;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
     }
 
     .pill-list {
@@ -501,7 +532,7 @@
   <header>
     <div>
       <h1>What To Wear</h1>
-      <p>Static MVP — Occasion dress-code guidance + style &amp; color-aware closet recommendations</p>
+      <p>Static MVP — Live weather sync + multi-piece style &amp; color-aware closet recommendations</p>
     </div>
     <div class="header-actions">
       <button class="btn-secondary btn-sm" onclick="resetDemoData()">Reset Sample Closet</button>
@@ -532,6 +563,13 @@
               <option value="New York City">New York City</option>
               <option value="Los Angeles">Los Angeles</option>
             </select>
+          </div>
+          <div class="weather-bar">
+            <span id="liveWeatherStatus" class="muted">Syncing live weather for San Antonio...</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+              <button type="button" class="btn-secondary btn-sm" onclick="syncLiveWeather(true)">Sync Live Weather</button>
+            </div>
           </div>
           <div>
             <label for="temperature">Temperature (°F)</label>
@@ -715,8 +753,16 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "what_to_wear_mvp_v4";
+    const STORAGE_KEY = "what_to_wear_mvp_v5";
     const SHOP_PROXY_URL = "https://wild-credit-30fe.maxmelchor4.workers.dev";
+
+    const CITY_COORDS = {
+      "San Antonio": { lat: 29.4241, lon: -98.4936 },
+      "Austin": { lat: 30.2672, lon: -97.7431 },
+      "Houston": { lat: 29.7604, lon: -95.3698 },
+      "New York City": { lat: 40.7128, lon: -74.0060 },
+      "Los Angeles": { lat: 34.0522, lon: -118.2437 }
+    };
 
     const STYLE_PROFILES = {
       classic: {
@@ -853,6 +899,69 @@
       "90-99": { warmth: 1, note: "90–99°F is hot—keep fabrics lightweight and breathable." },
       "100+":  { warmth: 1, note: "100°F+ is extreme heat—prioritize minimal, ultra-breathable fabrics." }
     };
+
+    let latestLiveWeatherNote = null;
+
+    function mapTempToRange(tempF) {
+      if (tempF < 60) return "50-59";
+      if (tempF < 70) return "60-69";
+      if (tempF < 80) return "70-79";
+      if (tempF < 90) return "80-89";
+      if (tempF < 100) return "90-99";
+      return "100+";
+    }
+
+    function mapWmoToCondition(code, windMph, tempF) {
+      if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(code)) {
+        return "rain";
+      }
+      if (windMph >= 18) return "windy";
+      if (tempF >= 88) return "hot";
+      if (tempF <= 58) return "cold";
+      return "clear";
+    }
+
+    async function syncLiveWeather(autoRunRecommendations = false) {
+      const location = document.getElementById("location").value;
+      const statusEl = document.getElementById("liveWeatherStatus");
+      statusEl.textContent = `Fetching live weather for ${location}...`;
+
+      try {
+        let coords = CITY_COORDS[location];
+        if (!coords) {
+          const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(location)}&count=1&language=en&format=json`);
+          const geoData = await geoRes.json();
+          if (geoData.results && geoData.results.length) {
+            coords = { lat: geoData.results[0].latitude, lon: geoData.results[0].longitude };
+          }
+        }
+        if (!coords) throw new Error("Location coordinates unavailable");
+
+        const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph`;
+        const wxRes = await fetch(wxUrl);
+        if (!wxRes.ok) throw new Error(`HTTP ${wxRes.status}`);
+        const wxData = await wxRes.json();
+        const cur = wxData.current;
+
+        const tempF = Math.round(cur.temperature_2m);
+        const windMph = Math.round(cur.wind_speed_10m);
+        const mappedTemp = mapTempToRange(tempF);
+        const mappedCond = mapWmoToCondition(cur.weather_code, windMph, tempF);
+
+        document.getElementById("temperature").value = mappedTemp;
+        document.getElementById("weather").value = mappedCond;
+
+        latestLiveWeatherNote = `Live in ${location}: ${tempF}°F, wind ${windMph} mph (${mappedCond})`;
+        statusEl.innerHTML = `<strong>${escapeHtml(latestLiveWeatherNote)}</strong> — auto-applied below.`;
+
+        if (autoRunRecommendations) {
+          document.getElementById("recommendForm").dispatchEvent(new Event("submit"));
+        }
+      } catch (err) {
+        latestLiveWeatherNote = null;
+        statusEl.textContent = `Live weather unavailable (${err.message}) — using manual dropdowns.`;
+      }
+    }
 
     function loadState() {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -1024,9 +1133,10 @@
         notes.push("favor structured layers over loose or billowy pieces");
       }
 
+      const livePrefix = latestLiveWeatherNote ? `${latestLiveWeatherNote}. ` : "";
       return {
         warmth: base.warmth,
-        summary: `${base.note} (${notes.join("; ")}).`
+        summary: `${livePrefix}${base.note} (${notes.join("; ")}).`
       };
     }
 
@@ -1072,6 +1182,77 @@
       return score;
     }
 
+    /* Multi-Piece Combination Evaluator */
+    function scoreFullOutfitSet(items, preferredStyle, selectedColor) {
+      let comboBonus = 0;
+      const highlights = [];
+
+      // 1. Formality & warmth spread check across the whole set
+      const formalities = items.map(i => Number(i.formality));
+      const warmths = items.map(i => Number(i.warmth));
+      const formalitySpread = Math.max(...formalities) - Math.min(...formalities);
+      const warmthSpread = Math.max(...warmths) - Math.min(...warmths);
+
+      if (formalitySpread <= 1) {
+        comboBonus += 3.5;
+        highlights.push("Balanced formality");
+      } else if (formalitySpread >= 3) {
+        comboBonus -= 4.5;
+      }
+
+      if (warmthSpread <= 1) {
+        comboBonus += 2.0;
+      } else if (warmthSpread >= 3) {
+        comboBonus -= 3.5;
+      }
+
+      // 2. Full-set color harmony
+      const nonNeutrals = items
+        .map(i => (i.color || "").toLowerCase())
+        .filter(c => c && !NEUTRAL_KEYS.includes(c));
+      const uniqueNonNeutrals = [...new Set(nonNeutrals)];
+
+      if (uniqueNonNeutrals.length <= 1) {
+        comboBonus += 3.0;
+        highlights.push("Clean neutral palette");
+      } else if (uniqueNonNeutrals.length === 2) {
+        const [c1, c2] = uniqueNonNeutrals;
+        if (COLOR_DEFINITIONS[c1]?.complement === c2 || COLOR_DEFINITIONS[c2]?.complement === c1) {
+          comboBonus += 4.5;
+          highlights.push("Complementary color pairing");
+        } else {
+          comboBonus -= 1.5;
+        }
+      } else {
+        comboBonus -= 4.0;
+      }
+
+      if (selectedColor && items.some(i => (i.color || "").toLowerCase() === selectedColor)) {
+        comboBonus += 2.5;
+        highlights.push(`${COLOR_DEFINITIONS[selectedColor]?.label || selectedColor} anchor`);
+      }
+
+      // 3. Multi-piece style cohesion
+      if (preferredStyle) {
+        const directMatches = items.filter(i =>
+          (i.style_tags || []).map(t => t.toLowerCase()).includes(preferredStyle.toLowerCase())
+        ).length;
+
+        if (directMatches === items.length) {
+          comboBonus += 5.0;
+          highlights.push(`Full ${STYLE_PROFILES[preferredStyle]?.label || preferredStyle} cohesion`);
+        } else if (directMatches >= 2) {
+          comboBonus += 2.5;
+          highlights.push(`${STYLE_PROFILES[preferredStyle]?.label || preferredStyle} core`);
+        }
+      }
+
+      return {
+        bonus: comboBonus,
+        badge: highlights.slice(0, 2).join(" · ") || "Coordinated set"
+      };
+    }
+
     function generateOutfits(wardrobe, req, selectedColor) {
       const profile = resolveDressCode(req.occasion);
       const weather = resolveWeather(req.temp_range, req.weather_condition, req.setting);
@@ -1093,7 +1274,7 @@
       const tops = byCat("top").slice(0, 5);
       const bottoms = byCat("bottom").slice(0, 5);
       const shoes = byCat("footwear").slice(0, 4);
-      const outerwear = byCat("outerwear");
+      const outerwear = byCat("outerwear").slice(0, 3);
 
       const needsLayer =
         weather.warmth >= 4 ||
@@ -1111,43 +1292,65 @@
 
       const candidates = [];
       const seen = new Set();
+      const layerPool = needsLayer && outerwear.length > 0 ? outerwear : [null];
 
       for (const top of tops) {
         for (const bottom of bottoms) {
           for (const shoe of shoes) {
-            const items = [top, bottom, shoe];
-            if (needsLayer && outerwear.length > 0) {
-              items.push(outerwear[0]);
+            for (const layer of layerPool) {
+              const items = layer ? [top, bottom, shoe, layer] : [top, bottom, shoe];
+              const key = items.map(i => i.id).sort().join("|");
+              if (seen.has(key)) continue;
+              seen.add(key);
+
+              const itemSum = items.reduce(
+                (acc, item) => acc + scoreItem(item, profile.targetFormality, weather.warmth, req.preferred_style, selectedColor),
+                0
+              );
+              const setEval = scoreFullOutfitSet(items, req.preferred_style, selectedColor);
+              const totalScore = itemSum + setEval.bonus;
+
+              const extras = [];
+              if (styleSpec) extras.push(`${styleSpec.label} direction: ${styleSpec.direction}`);
+              if (selectedColor && COLOR_DEFINITIONS[selectedColor]) {
+                extras.push(`color-coordinated around ${COLOR_DEFINITIONS[selectedColor].label}`);
+              }
+              const extraNote = extras.length ? ` ${extras.join(" ")}` : "";
+
+              candidates.push({
+                score: totalScore,
+                anchorPairKey: `${top.id}|${bottom.id}`,
+                items,
+                badge: setEval.badge,
+                why: `Pairs ${top.name} with ${bottom.name} and ${shoe.name}${layer ? ` + ${layer.name}` : ""} for an ${settingLabel} ${profile.label.toLowerCase()} setting in ${req.location}.${extraNote}`,
+                brands: styleSpec ? styleSpec.brands : null
+              });
             }
-            const key = items.map(i => i.id).sort().join("|");
-            if (seen.has(key)) continue;
-            seen.add(key);
-
-            const totalScore = items.reduce(
-              (acc, item) => acc + scoreItem(item, profile.targetFormality, weather.warmth, req.preferred_style, selectedColor),
-              0
-            );
-
-            const extras = [];
-            if (styleSpec) extras.push(`${styleSpec.label} direction: ${styleSpec.direction}`);
-            if (selectedColor && COLOR_DEFINITIONS[selectedColor]) {
-              extras.push(`color-coordinated around ${COLOR_DEFINITIONS[selectedColor].label}`);
-            }
-            const extraNote = extras.length ? ` ${extras.join(" ")}` : "";
-
-            candidates.push({
-              score: totalScore,
-              items,
-              title: `Option ${candidates.length + 1}: ${top.name} & ${bottom.name}`,
-              why: `Pairs ${top.name} with ${bottom.name} and ${shoe.name}${needsLayer && outerwear.length ? ` + ${items[items.length - 1].name}` : ""} for an ${settingLabel} ${profile.label.toLowerCase()} setting in ${req.location}.${extraNote}`,
-              brands: styleSpec ? styleSpec.brands : null
-            });
           }
         }
       }
 
       candidates.sort((a, b) => b.score - a.score);
-      const topThree = candidates.slice(0, 3).map((c, i) => ({
+
+      // Pick diverse top 3 outfits (avoid repeating the exact same top+bottom pair when alternatives exist)
+      const selectedOutfits = [];
+      const usedAnchorPairs = new Set();
+
+      for (const cand of candidates) {
+        if (selectedOutfits.length >= 3) break;
+        if (!usedAnchorPairs.has(cand.anchorPairKey)) {
+          usedAnchorPairs.add(cand.anchorPairKey);
+          selectedOutfits.push(cand);
+        }
+      }
+      for (const cand of candidates) {
+        if (selectedOutfits.length >= 3) break;
+        if (!selectedOutfits.includes(cand)) {
+          selectedOutfits.push(cand);
+        }
+      }
+
+      const topThree = selectedOutfits.map((c, i) => ({
         ...c,
         title: `Option ${i + 1}: ${c.items[0].name} & ${c.items[1].name}`
       }));
@@ -1282,6 +1485,10 @@
 
     document.getElementById("priceRange").addEventListener("change", () => {
       renderFilteredListings();
+    });
+
+    document.getElementById("location").addEventListener("change", () => {
+      syncLiveWeather(false);
     });
 
     function toggleInCloset(id) {
@@ -1419,7 +1626,10 @@
       listEl.innerHTML = latestOutfits.map((o, idx) => `
         <div class="outfit-card">
           <div class="outfit-header">
-            <span class="outfit-title">${escapeHtml(o.title)}</span>
+            <div>
+              <span class="outfit-title">${escapeHtml(o.title)}</span>
+              <span class="harmony-tag">${escapeHtml(o.badge)}</span>
+            </div>
             <button class="btn-secondary btn-sm" onclick="saveOutfit(${idx})">Save Outfit</button>
           </div>
           <div class="pill-list">
@@ -1482,6 +1692,7 @@
     renderWardrobe();
     renderSavedOutfits();
     renderShopChips("job interview", null, "clear");
+    syncLiveWeather(false);
   </script>
 </body>
 </html>
