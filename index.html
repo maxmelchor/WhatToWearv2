@@ -589,6 +589,14 @@
         <h2>1. Plan Your Outfit</h2>
         <form id="recommendForm" class="grid-2">
           <div>
+            <label for="gender">Wardrobe / Fit</label>
+            <select id="gender">
+              <option value="male" selected>Male</option>
+              <option value="female">Female</option>
+              <option value="all">All</option>
+            </select>
+          </div>
+          <div>
             <label for="occasion">Occasion</label>
             <select id="occasion">
               <option value="job interview" selected>Job Interview</option>
@@ -606,6 +614,14 @@
               <option value="Houston">Houston</option>
               <option value="New York City">New York City</option>
               <option value="Los Angeles">Los Angeles</option>
+            </select>
+          </div>
+          <div>
+            <label for="setting">Outdoor or Indoor?</label>
+            <select id="setting">
+              <option value="indoor" selected>Indoor</option>
+              <option value="outdoor">Outdoor</option>
+              <option value="both">Both (Indoor &amp; Outdoor)</option>
             </select>
           </div>
           <div class="weather-bar">
@@ -636,7 +652,7 @@
               <option value="cold">Cold</option>
             </select>
           </div>
-          <div>
+          <div style="grid-column: 1 / -1;">
             <label for="style">Preferred Style</label>
             <select id="style">
               <option value="" selected>Any Style</option>
@@ -647,14 +663,6 @@
               <option value="preppy">Preppy</option>
               <option value="americana">Americana</option>
               <option value="athleisure">Athleisure</option>
-            </select>
-          </div>
-          <div>
-            <label for="setting">Outdoor or Indoor?</label>
-            <select id="setting">
-              <option value="indoor" selected>Indoor</option>
-              <option value="outdoor">Outdoor</option>
-              <option value="both">Both (Indoor &amp; Outdoor)</option>
             </select>
           </div>
           <div style="grid-column: 1 / -1;" class="mt-12">
@@ -679,7 +687,7 @@
         <form id="shopSearchForm" class="shop-controls">
           <div>
             <label for="shopQuery">Item Query</label>
-            <input id="shopQuery" type="text" placeholder="e.g., men's navy blazer, leather loafers, chinos" required />
+            <input id="shopQuery" type="text" placeholder="e.g., men's navy blazer, women's silk blouse, loafers" required />
           </div>
           <div>
             <label for="priceRange">Price Range</label>
@@ -731,6 +739,14 @@
             <input id="itemName" type="text" placeholder="e.g., Forest Green Polo" required />
           </div>
           <div>
+            <label for="itemGender">Wardrobe / Fit</label>
+            <select id="itemGender">
+              <option value="male" selected>Male</option>
+              <option value="female">Female</option>
+              <option value="all">All</option>
+            </select>
+          </div>
+          <div>
             <label for="itemCategory">Category</label>
             <select id="itemCategory">
               <option value="top">Top</option>
@@ -779,7 +795,7 @@
               <option value="5">5 — Heavy / Cold</option>
             </select>
           </div>
-          <div>
+          <div style="grid-column: 1 / -1;">
             <label for="itemTags">Style Tags (comma-separated)</label>
             <input id="itemTags" type="text" placeholder="preppy, streetwear, americana, athleisure" />
           </div>
@@ -797,7 +813,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "what_to_wear_mvp_v5";
+    const STORAGE_KEY = "what_to_wear_mvp_v7";
     const SHOP_PROXY_URL = "https://wild-credit-30fe.maxmelchor4.workers.dev";
 
     const CITY_COORDS = {
@@ -812,51 +828,100 @@
       classic: {
         label: "Classic",
         relatedTags: ["preppy", "americana", "minimalist"],
-        direction: "Timeless tailored proportions, crisp shirting, and clean leather footwear.",
-        brands: ["J.Crew", "Banana Republic", "Todd Snyder", "Brooks Brothers", "Allen Edmonds"],
-        shopSuggestions: ["navy tailored blazer", "white oxford shirt", "brown leather loafers", "charcoal wool trousers"]
+        male: {
+          direction: "Timeless tailored proportions, crisp shirting, and clean leather footwear.",
+          brands: ["J.Crew", "Banana Republic", "Todd Snyder", "Brooks Brothers", "Allen Edmonds"],
+          shopSuggestions: ["men's navy tailored blazer", "men's white oxford shirt", "men's brown leather loafers", "men's charcoal wool trousers"]
+        },
+        female: {
+          direction: "Polished tailoring, silk or cotton button-downs, structured blazers, and classic flats or block heels.",
+          brands: ["Theory", "J.Crew", "Banana Republic", "M.M.LaFleur", "Sarah Flint"],
+          shopSuggestions: ["women's tailored navy blazer", "women's ivory silk blouse", "women's leather block heel pumps", "women's tailored ankle trousers"]
+        }
       },
       minimalist: {
         label: "Minimalist",
         relatedTags: ["classic", "athleisure", "streetwear"],
-        direction: "Monochrome or tonal neutrals, unbranded clean lines, and structured knitwear.",
-        brands: ["COS", "Uniqlo U", "Theory", "A.P.C.", "Common Projects"],
-        shopSuggestions: ["minimalist merino crewneck", "pleated tapered trousers", "white leather sneakers", "structured overshirt"]
+        male: {
+          direction: "Monochrome or tonal neutrals, unbranded clean lines, and structured knitwear.",
+          brands: ["COS", "Uniqlo U", "Theory", "A.P.C.", "Common Projects"],
+          shopSuggestions: ["men's minimalist merino crewneck", "men's pleated tapered trousers", "men's white leather sneakers", "men's structured overshirt"]
+        },
+        female: {
+          direction: "Clean architectural silhouettes, tonal cream/black/charcoal palettes, and refined knitwear.",
+          brands: ["COS", "Aritzia Babaton", "Toteme", "Theory", "Vince"],
+          shopSuggestions: ["women's minimalist ribbed knit top", "women's wide leg tailored trousers", "women's leather loafers", "women's wool trench coat"]
+        }
       },
       relaxed: {
         label: "Relaxed",
         relatedTags: ["streetwear", "americana", "athleisure"],
-        direction: "Easy, breathable silhouettes with soft drape and comfortable everyday layers.",
-        brands: ["Buck Mason", "Everlane", "Abercrombie", "Madewell", "Birkenstock"],
-        shopSuggestions: ["relaxed knit polo", "drawstring linen trousers", "suede casual loafers", "lightweight cotton cardigan"]
+        male: {
+          direction: "Easy, breathable silhouettes with soft drape and comfortable everyday layers.",
+          brands: ["Buck Mason", "Everlane", "Abercrombie", "Madewell", "Birkenstock"],
+          shopSuggestions: ["men's relaxed knit polo", "men's drawstring linen trousers", "men's suede casual loafers", "men's lightweight cotton cardigan"]
+        },
+        female: {
+          direction: "Effortless drape, breezy linen or cotton separates, and comfortable everyday flats or sandals.",
+          brands: ["Reformation", "Madewell", "Everlane", "Free People", "Jenni Kayne"],
+          shopSuggestions: ["women's relaxed linen button down", "women's high waisted linen trousers", "women's leather slide sandals", "women's oversized cashmere cardigan"]
+        }
       },
       streetwear: {
         label: "Streetwear",
         relatedTags: ["relaxed", "athleisure", "minimalist"],
-        direction: "Boxy heavyweight tops, relaxed or wide-leg bottoms, layered outerwear, and statement sneakers.",
-        brands: ["Aime Leon Dore", "Kith", "Stüssy", "Carhartt WIP", "Nike / New Balance"],
-        shopSuggestions: ["heavyweight boxy t-shirt", "pleated wide leg trousers", "retro leather sneakers", "cropped bomber jacket"]
+        male: {
+          direction: "Boxy heavyweight tops, relaxed or wide-leg bottoms, layered outerwear, and statement sneakers.",
+          brands: ["Aime Leon Dore", "Kith", "Stüssy", "Carhartt WIP", "Nike / New Balance"],
+          shopSuggestions: ["men's heavyweight boxy t-shirt", "men's pleated wide leg trousers", "men's retro leather sneakers", "men's cropped bomber jacket"]
+        },
+        female: {
+          direction: "Cropped or boxy layers, baggy cargo or wide-leg denim, bomber jackets, and retro court sneakers.",
+          brands: ["Kith Women", "Aritzia TNA", "Stüssy", "Carhartt WIP", "Adidas / New Balance"],
+          shopSuggestions: ["women's boxy heavyweight tee", "women's wide leg cargo pants", "women's retro court sneakers", "women's oversized bomber jacket"]
+        }
       },
       preppy: {
         label: "Preppy",
         relatedTags: ["classic", "americana"],
-        direction: "Ivy-inspired staples—oxford cloth button-downs, tailored chinos, navy blazers, and penny loafers.",
-        brands: ["Ralph Lauren", "J.Crew", "Brooks Brothers", "Rowing Blazers", "G.H. Bass"],
-        shopSuggestions: ["oxford button down shirt", "pleated khaki chinos", "burgundy penny loafers", "navy brass button blazer"]
+        male: {
+          direction: "Ivy-inspired staples—oxford cloth button-downs, tailored chinos, navy blazers, and penny loafers.",
+          brands: ["Ralph Lauren", "J.Crew", "Brooks Brothers", "Rowing Blazers", "G.H. Bass"],
+          shopSuggestions: ["men's oxford button down shirt", "men's pleated khaki chinos", "men's burgundy penny loafers", "men's navy brass button blazer"]
+        },
+        female: {
+          direction: "Crisp collegiate staples—striped oxfords, pleated midi skirts or chinos, cable-knit sweaters, and penny loafers.",
+          brands: ["Ralph Lauren", "J.Crew", "Tory Burch", "Sézane", "G.H. Bass"],
+          shopSuggestions: ["women's striped oxford shirt", "women's pleated khaki midi skirt", "women's leather penny loafers", "women's cable knit cardigan"]
+        }
       },
       americana: {
         label: "Americana",
         relatedTags: ["preppy", "classic", "relaxed"],
-        direction: "Rugged heritage textures—chambray or flannel shirting, selvedge denim, chore coats, and leather boots.",
-        brands: ["Levi's", "Filson", "RRL", "Taylor Stitch", "Red Wing"],
-        shopSuggestions: ["selvedge chambray shirt", "raw selvedge denim jeans", "leather service boots", "canvas chore jacket"]
+        male: {
+          direction: "Rugged heritage textures—chambray or flannel shirting, selvedge denim, chore coats, and leather boots.",
+          brands: ["Levi's", "Filson", "RRL", "Taylor Stitch", "Red Wing"],
+          shopSuggestions: ["men's selvedge chambray shirt", "men's raw selvedge denim jeans", "men's leather service boots", "men's canvas chore jacket"]
+        },
+        female: {
+          direction: "Heritage denim, chambray or plaid shirting, suede or utility jackets, and classic ankle boots.",
+          brands: ["Levi's", "Madewell", "RRL", "Ralph Lauren", "Frye"],
+          shopSuggestions: ["women's chambray button down shirt", "women's straight leg selvedge jeans", "women's brown leather ankle boots", "women's utility canvas jacket"]
+        }
       },
       athleisure: {
         label: "Athleisure",
         relatedTags: ["streetwear", "relaxed", "minimalist"],
-        direction: "Technical four-way stretch fabrics, moisture-wicking polos/quarter-zips, tailored joggers, and sleek runners.",
-        brands: ["Lululemon", "Vuori", "Rhone", "Alo", "On / Hoka"],
-        shopSuggestions: ["performance tech polo", "tapered commuter pants", "sleek knit running shoes", "stretch quarter zip pullover"]
+        male: {
+          direction: "Technical four-way stretch fabrics, moisture-wicking polos/quarter-zips, tailored joggers, and sleek runners.",
+          brands: ["Lululemon", "Vuori", "Rhone", "Alo", "On / Hoka"],
+          shopSuggestions: ["men's performance tech polo", "men's tapered commuter pants", "men's sleek knit running shoes", "men's stretch quarter zip pullover"]
+        },
+        female: {
+          direction: "Sculpted stretch layers, cropped zip jackets, tailored studio trousers or leggings, and sleek athletic trainers.",
+          brands: ["Lululemon", "Alo Yoga", "Vuori", "Set Active", "On / Hoka"],
+          shopSuggestions: ["women's define zip jacket", "women's high waisted studio trousers", "women's sleek running sneakers", "women's ribbed athletic tank"]
+        }
       }
     };
 
@@ -886,20 +951,37 @@
     const NEUTRAL_KEYS = ["white", "gray", "black", "brown", "tan"];
 
     const SEED_WARDROBE = [
-      { id: "item-1", name: "Crisp White Oxford Button-Down", category: "top", color: "white", in_closet: true, formality: 3, warmth: 3, style_tags: ["classic", "preppy", "minimalist"], ai_confident: true },
-      { id: "item-2", name: "Charcoal Tailored Chinos", category: "bottom", color: "gray", in_closet: true, formality: 3, warmth: 3, style_tags: ["classic", "preppy", "minimalist"], ai_confident: true },
-      { id: "item-3", name: "Dark Brown Leather Penny Loafers", category: "footwear", color: "brown", in_closet: true, formality: 4, warmth: 3, style_tags: ["classic", "preppy"], ai_confident: true },
-      { id: "item-4", name: "Navy Tailored Blazer", category: "outerwear", color: "navy", in_closet: true, formality: 4, warmth: 3, style_tags: ["classic", "preppy"], ai_confident: true },
-      { id: "item-5", name: "Heavyweight Boxy White Tee", category: "top", color: "white", in_closet: true, formality: 1, warmth: 2, style_tags: ["streetwear", "relaxed", "minimalist"], ai_confident: true },
-      { id: "item-6", name: "Pleated Wide-Leg Black Trousers", category: "bottom", color: "black", in_closet: true, formality: 2, warmth: 3, style_tags: ["streetwear", "minimalist", "relaxed"], ai_confident: true },
-      { id: "item-7", name: "Retro White & Green Court Sneakers", category: "footwear", color: "white", in_closet: true, formality: 1, warmth: 2, style_tags: ["streetwear", "athleisure", "relaxed"], ai_confident: true },
-      { id: "item-8", name: "Olive Workwear Overshirt", category: "outerwear", color: "olive", in_closet: true, formality: 2, warmth: 3, style_tags: ["streetwear", "americana", "relaxed"], ai_confident: true },
-      { id: "item-9", name: "Indigo Chambray Button-Up", category: "top", color: "blue", in_closet: true, formality: 2, warmth: 3, style_tags: ["americana", "relaxed"], ai_confident: true },
-      { id: "item-10", name: "Raw Selvedge Dark Denim", category: "bottom", color: "navy", in_closet: true, formality: 2, warmth: 3, style_tags: ["americana", "streetwear"], ai_confident: true },
-      { id: "item-11", name: "Heritage Brown Leather Service Boots", category: "footwear", color: "brown", in_closet: true, formality: 3, warmth: 4, style_tags: ["americana"], ai_confident: true },
-      { id: "item-12", name: "Performance Stretch Tech Polo", category: "top", color: "navy", in_closet: true, formality: 2, warmth: 2, style_tags: ["athleisure", "minimalist"], ai_confident: true },
-      { id: "item-13", name: "Tapered Commuter Tech Pants", category: "bottom", color: "tan", in_closet: true, formality: 2, warmth: 2, style_tags: ["athleisure", "minimalist", "relaxed"], ai_confident: true },
-      { id: "item-14", name: "Lightweight Stretch Quarter-Zip", category: "outerwear", color: "gray", in_closet: true, formality: 2, warmth: 3, style_tags: ["athleisure", "preppy"], ai_confident: true }
+      // Male wardrobe items
+      { id: "item-m1", name: "Crisp White Oxford Button-Down", gender: "male", category: "top", color: "white", in_closet: true, formality: 3, warmth: 3, style_tags: ["classic", "preppy", "minimalist"], ai_confident: true },
+      { id: "item-m2", name: "Charcoal Tailored Chinos", gender: "male", category: "bottom", color: "gray", in_closet: true, formality: 3, warmth: 3, style_tags: ["classic", "preppy", "minimalist"], ai_confident: true },
+      { id: "item-m3", name: "Dark Brown Leather Penny Loafers", gender: "male", category: "footwear", color: "brown", in_closet: true, formality: 4, warmth: 3, style_tags: ["classic", "preppy"], ai_confident: true },
+      { id: "item-m4", name: "Navy Tailored Blazer", gender: "male", category: "outerwear", color: "navy", in_closet: true, formality: 4, warmth: 3, style_tags: ["classic", "preppy"], ai_confident: true },
+      { id: "item-m5", name: "Heavyweight Boxy White Tee", gender: "male", category: "top", color: "white", in_closet: true, formality: 1, warmth: 2, style_tags: ["streetwear", "relaxed", "minimalist"], ai_confident: true },
+      { id: "item-m6", name: "Pleated Wide-Leg Black Trousers", gender: "male", category: "bottom", color: "black", in_closet: true, formality: 2, warmth: 3, style_tags: ["streetwear", "minimalist", "relaxed"], ai_confident: true },
+      { id: "item-m7", name: "Retro White & Green Court Sneakers", gender: "all", category: "footwear", color: "white", in_closet: true, formality: 1, warmth: 2, style_tags: ["streetwear", "athleisure", "relaxed"], ai_confident: true },
+      { id: "item-m8", name: "Olive Workwear Overshirt", gender: "male", category: "outerwear", color: "olive", in_closet: true, formality: 2, warmth: 3, style_tags: ["streetwear", "americana", "relaxed"], ai_confident: true },
+      { id: "item-m9", name: "Indigo Chambray Button-Up", gender: "male", category: "top", color: "blue", in_closet: true, formality: 2, warmth: 3, style_tags: ["americana", "relaxed"], ai_confident: true },
+      { id: "item-m10", name: "Raw Selvedge Dark Denim", gender: "male", category: "bottom", color: "navy", in_closet: true, formality: 2, warmth: 3, style_tags: ["americana", "streetwear"], ai_confident: true },
+      { id: "item-m11", name: "Heritage Brown Leather Service Boots", gender: "male", category: "footwear", color: "brown", in_closet: true, formality: 3, warmth: 4, style_tags: ["americana"], ai_confident: true },
+      { id: "item-m12", name: "Performance Stretch Tech Polo", gender: "male", category: "top", color: "navy", in_closet: true, formality: 2, warmth: 2, style_tags: ["athleisure", "minimalist"], ai_confident: true },
+      { id: "item-m13", name: "Tapered Commuter Tech Pants", gender: "male", category: "bottom", color: "tan", in_closet: true, formality: 2, warmth: 2, style_tags: ["athleisure", "minimalist", "relaxed"], ai_confident: true },
+      { id: "item-m14", name: "Lightweight Stretch Quarter-Zip", gender: "male", category: "outerwear", color: "gray", in_closet: true, formality: 2, warmth: 3, style_tags: ["athleisure", "preppy"], ai_confident: true },
+
+      // Female wardrobe items
+      { id: "item-f1", name: "Ivory Silk Button-Down Blouse", gender: "female", category: "top", color: "white", in_closet: true, formality: 4, warmth: 2, style_tags: ["classic", "minimalist", "preppy"], ai_confident: true },
+      { id: "item-f2", name: "Charcoal High-Waisted Tailored Trousers", gender: "female", category: "bottom", color: "gray", in_closet: true, formality: 4, warmth: 3, style_tags: ["classic", "minimalist"], ai_confident: true },
+      { id: "item-f3", name: "Cognac Leather Block-Heel Loafers", gender: "female", category: "footwear", color: "brown", in_closet: true, formality: 4, warmth: 3, style_tags: ["classic", "preppy"], ai_confident: true },
+      { id: "item-f4", name: "Structured Navy Double-Breasted Blazer", gender: "female", category: "outerwear", color: "navy", in_closet: true, formality: 4, warmth: 3, style_tags: ["classic", "preppy"], ai_confident: true },
+      { id: "item-f5", name: "Pleated Khaki Midi Skirt", gender: "female", category: "bottom", color: "tan", in_closet: true, formality: 3, warmth: 2, style_tags: ["preppy", "classic", "relaxed"], ai_confident: true },
+      { id: "item-f6", name: "Cropped Boxy Heavyweight Tee", gender: "female", category: "top", color: "white", in_closet: true, formality: 1, warmth: 2, style_tags: ["streetwear", "relaxed", "minimalist"], ai_confident: true },
+      { id: "item-f7", name: "Baggy Black Cargo Parachute Pants", gender: "female", category: "bottom", color: "black", in_closet: true, formality: 1, warmth: 3, style_tags: ["streetwear", "relaxed"], ai_confident: true },
+      { id: "item-f8", name: "Olive Cropped Utility Bomber", gender: "female", category: "outerwear", color: "olive", in_closet: true, formality: 2, warmth: 3, style_tags: ["streetwear", "americana", "relaxed"], ai_confident: true },
+      { id: "item-f9", name: "Vintage Indigo Chambray Shirt", gender: "female", category: "top", color: "blue", in_closet: true, formality: 2, warmth: 3, style_tags: ["americana", "relaxed"], ai_confident: true },
+      { id: "item-f10", name: "Straight-Leg Raw Selvedge Jeans", gender: "female", category: "bottom", color: "navy", in_closet: true, formality: 2, warmth: 3, style_tags: ["americana", "classic"], ai_confident: true },
+      { id: "item-f11", name: "Heritage Brown Leather Ankle Boots", gender: "female", category: "footwear", color: "brown", in_closet: true, formality: 3, warmth: 4, style_tags: ["americana", "classic"], ai_confident: true },
+      { id: "item-f12", name: "Sculpted Navy Studio Zip Jacket", gender: "female", category: "outerwear", color: "navy", in_closet: true, formality: 2, warmth: 3, style_tags: ["athleisure", "minimalist"], ai_confident: true },
+      { id: "item-f13", name: "Ribbed Seamless Mock-Neck Tank", gender: "female", category: "top", color: "olive", in_closet: true, formality: 2, warmth: 1, style_tags: ["athleisure", "minimalist", "relaxed"], ai_confident: true },
+      { id: "item-f14", name: "High-Rise Stretch Commuter Joggers", gender: "female", category: "bottom", color: "black", in_closet: true, formality: 1, warmth: 2, style_tags: ["athleisure", "streetwear", "relaxed"], ai_confident: true }
     ];
 
     const OCCASION_PROFILES = {
@@ -907,31 +989,36 @@
         label: "Business Casual to Business Professional",
         targetFormality: 3,
         guide: "Aim for polished and intentional. Traditional corporate or finance/legal settings often lean Business Professional, while modern offices and startups usually fit clean Business Casual.",
-        shopSuggestions: ["navy tailored blazer", "white dress shirt", "brown leather dress shoes", "tailored dress trousers"]
+        maleShop: ["men's navy tailored blazer", "men's white dress shirt", "men's brown leather dress shoes", "men's tailored dress trousers"],
+        femaleShop: ["women's tailored navy blazer", "women's silk blouse", "women's leather block heel pumps", "women's tailored dress trousers"]
       },
       "first day at work": {
         label: "Smart to Business Casual",
         targetFormality: 3,
         guide: "Start slightly neat rather than overly casual so you can read the room on day one while staying comfortable.",
-        shopSuggestions: ["oxford button down shirt", "slim fit chinos", "suede loafers", "lightweight merino cardigan"]
+        maleShop: ["men's oxford button down shirt", "men's slim fit chinos", "men's suede loafers", "men's lightweight merino cardigan"],
+        femaleShop: ["women's crisp cotton button down", "women's tailored ankle pants", "women's leather loafers", "women's lightweight knit cardigan"]
       },
       "wedding": {
         label: "Cocktail / Semi-Formal (Verify Invite)",
         targetFormality: 5,
         guide: "Unless the invitation specifies black tie or beach casual, semi-formal or cocktail is a reliable baseline—choose elevated pieces over everyday workwear or casual denim.",
-        shopSuggestions: ["navy two piece suit", "silk necktie", "black oxford dress shoes", "crisp french cuff dress shirt"]
+        maleShop: ["men's navy two piece suit", "men's silk necktie", "men's black oxford dress shoes", "men's crisp french cuff dress shirt"],
+        femaleShop: ["women's cocktail midi dress", "women's strappy heeled sandals", "women's structured evening clutch", "women's tailored wrap blazer"]
       },
       "trip": {
         label: "Travel-Ready Smart Casual",
         targetFormality: 2,
         guide: "Prioritize comfort for transit plus easy adaptability once you arrive with versatile layers and dependable shoes.",
-        shopSuggestions: ["stretch travel chinos", "lightweight overshirt jacket", "minimalist leather sneakers", "merino crewneck sweater"]
+        maleShop: ["men's stretch travel chinos", "men's lightweight overshirt jacket", "men's minimalist leather sneakers", "men's merino crewneck sweater"],
+        femaleShop: ["women's stretch travel trousers", "women's lightweight trench jacket", "women's minimalist leather sneakers", "women's cashmere crewneck sweater"]
       },
       "casual dinner": {
         label: "Smart Casual",
         targetFormality: 2,
         guide: "Relaxed yet put-together—clean tops, well-fitting bottoms, and neat footwear work well without feeling overdressed.",
-        shopSuggestions: ["knit polo shirt", "dark wash tailored jeans", "chelsea boots", "unstructured casual blazer"]
+        maleShop: ["men's knit polo shirt", "men's dark wash tailored jeans", "men's chelsea boots", "men's unstructured casual blazer"],
+        femaleShop: ["women's fitted knit top", "women's dark wash straight jeans", "women's leather ankle boots", "women's relaxed tailored blazer"]
       }
     };
 
@@ -1017,6 +1104,7 @@
       }
       const parsed = JSON.parse(raw);
       parsed.wardrobe = (parsed.wardrobe || []).map(item => ({
+        gender: "all",
         color: "white",
         in_closet: true,
         style_tags: [],
@@ -1038,7 +1126,7 @@
       if (hasGeneratedRecommendations) {
         runRecommendations();
       } else {
-        document.getElementById("statusBanner").innerHTML = `<div class="banner banner-info">Sample closet reset with style-specific pieces.</div>`;
+        document.getElementById("statusBanner").innerHTML = `<div class="banner banner-info">Sample closet reset with Male &amp; Female pieces across all styles.</div>`;
       }
     }
 
@@ -1160,7 +1248,21 @@
         label: "Smart Casual",
         targetFormality: 2,
         guide: "Smart casual is a dependable starting point—neater than everyday loungewear while staying comfortable.",
-        shopSuggestions: ["navy blazer", "tailored chinos", "leather loafers"]
+        maleShop: ["men's navy blazer", "men's tailored chinos", "men's leather loafers"],
+        femaleShop: ["women's tailored blazer", "women's ankle trousers", "women's leather loafers"]
+      };
+    }
+
+    function resolveStyleDetail(styleKey, gender) {
+      if (!styleKey || !STYLE_PROFILES[styleKey]) return null;
+      const base = STYLE_PROFILES[styleKey];
+      const branch = gender === "female" ? base.female : base.male;
+      return {
+        label: base.label,
+        relatedTags: base.relatedTags,
+        direction: branch.direction,
+        brands: branch.brands,
+        shopSuggestions: branch.shopSuggestions
       };
     }
 
@@ -1189,6 +1291,12 @@
         warmth: base.warmth,
         summary: `${livePrefix}${base.note} (${notes.join("; ")}).`
       };
+    }
+
+    function matchesGenderFilter(item, selectedGender) {
+      if (!selectedGender || selectedGender === "all") return true;
+      const g = (item.gender || "all").toLowerCase();
+      return g === selectedGender || g === "all";
     }
 
     function styleFitBonus(item, preferredStyle) {
@@ -1311,11 +1419,10 @@
     function generateOutfits(wardrobe, req, selectedColor) {
       const profile = resolveDressCode(req.occasion);
       const weather = resolveWeather(req.temp_range, req.weather_condition, req.setting);
-      const styleSpec = req.preferred_style ? STYLE_PROFILES[req.preferred_style] : null;
+      const styleSpec = resolveStyleDetail(req.preferred_style, req.gender);
       const colorSpec = selectedColor ? COLOR_DEFINITIONS[selectedColor] : null;
 
-      const inClosetItems = wardrobe.filter(i => i.in_closet !== false);
-      const checkedOutCount = wardrobe.length - inClosetItems.length;
+      const inClosetItems = wardrobe.filter(i => i.in_closet !== false && matchesGenderFilter(i, req.gender));
       const usable = inClosetItems.filter(i => i.category !== "unclassified");
       const unclassifiedCount = inClosetItems.length - usable.length;
 
@@ -1357,6 +1464,8 @@
           : req.setting === "outdoor"
           ? "outdoor"
           : "indoor/outdoor";
+
+      const genderLabel = req.gender === "male" ? "men's" : req.gender === "female" ? "women's" : "curated";
 
       const candidates = [];
       const seen = new Set();
@@ -1400,7 +1509,7 @@
                 anchorPairKey: `${top.id}|${bottom.id}${layer ? `|${layer.id}` : ""}`,
                 items,
                 badge: setEval.badge,
-                why: `Pairs ${top.name} with ${bottom.name} and ${shoe.name}${layer ? ` + ${layer.name}` : ""} for an ${settingLabel} ${profile.label.toLowerCase()} setting in ${req.location}.${extraNote}`,
+                why: `Pairs ${top.name} with ${bottom.name} and ${shoe.name}${layer ? ` + ${layer.name}` : ""} for a ${genderLabel} ${settingLabel} ${profile.label.toLowerCase()} setting in ${req.location}.${extraNote}`,
                 brands: styleSpec ? styleSpec.brands : null
               });
             }
@@ -1439,13 +1548,10 @@
 
       const warnings = [];
       if (!topThree.length) {
-        warnings.push("Make sure at least one categorized top, bottom, and footwear item is checked as 'In Closet' to generate outfits.");
+        warnings.push("Make sure at least one categorized top, bottom, and footwear item matching your selected Wardrobe / Fit is checked as 'In Closet'.");
       }
       if (colorSpec && !hasExactColorInCloset) {
-        warnings.push(`You don't currently have a ${colorSpec.label} piece checked in your closet—showing your best closet combinations using its complementary & neutral palette (${colorSpec.bottoms.slice(0, 3).map(k => COLOR_DEFINITIONS[k]?.label).join(", ")}), or shop ${colorSpec.label} pieces below.`);
-      }
-      if (checkedOutCount > 0) {
-        warnings.push(`${checkedOutCount} unchecked item(s) excluded from recommendations.`);
+        warnings.push(`You don't currently have a ${colorSpec.label} piece checked in this wardrobe—showing your best available combinations using its complementary & neutral palette (${colorSpec.bottoms.slice(0, 3).map(k => COLOR_DEFINITIONS[k]?.label).join(", ")}), or shop ${colorSpec.label} pieces below.`);
       }
       if (unclassifiedCount > 0) {
         warnings.push(`${unclassifiedCount} item(s) in your closet need manual categorization before they can be recommended.`);
@@ -1520,21 +1626,25 @@
       `).join("");
     }
 
-    function renderShopChips(occasion, style, weather, selectedColor) {
+    function renderShopChips(occasion, style, weather, selectedColor, gender) {
       const profile = resolveDressCode(occasion);
-      const styleSpec = style ? STYLE_PROFILES[style] : null;
+      const styleSpec = resolveStyleDetail(style, gender);
       const colorSpec = selectedColor ? COLOR_DEFINITIONS[selectedColor] : null;
-      const baseChips = styleSpec ? [...styleSpec.shopSuggestions] : [...profile.shopSuggestions];
+      const genderPrefix = gender === "female" ? "women's" : gender === "male" ? "men's" : "";
+
+      const occasionChips = gender === "female" ? profile.femaleShop : profile.maleShop;
+      const baseChips = styleSpec ? [...styleSpec.shopSuggestions] : [...occasionChips];
 
       if (colorSpec) {
         const compLabel = (COLOR_DEFINITIONS[colorSpec.complement]?.label || colorSpec.complement).toLowerCase();
         const baseLabel = colorSpec.label.toLowerCase();
-        baseChips.unshift(`${compLabel} loafers or sneakers`);
-        baseChips.unshift(`${baseLabel} button down or polo`);
+        const pfx = genderPrefix ? `${genderPrefix} ` : "";
+        baseChips.unshift(`${pfx}${compLabel} loafers or sneakers`.trim());
+        baseChips.unshift(`${pfx}${baseLabel} ${gender === "female" ? "blouse or knit top" : "button down or polo"}`.trim());
       }
 
-      if (weather === "rain") baseChips.unshift("water resistant trench coat");
-      if (weather === "cold") baseChips.unshift("wool overcoat");
+      if (weather === "rain") baseChips.unshift(`${genderPrefix ? `${genderPrefix} ` : ""}water resistant trench coat`);
+      if (weather === "cold") baseChips.unshift(`${genderPrefix ? `${genderPrefix} ` : ""}wool overcoat`);
 
       const container = document.getElementById("suggestedShopChips");
       container.innerHTML = baseChips.slice(0, 4).map(label => {
@@ -1586,6 +1696,22 @@
       syncLiveWeather(false);
     });
 
+    document.getElementById("gender").addEventListener("change", () => {
+      const gender = document.getElementById("gender").value;
+      document.getElementById("itemGender").value = gender;
+      renderWardrobe();
+      renderShopChips(
+        document.getElementById("occasion").value,
+        document.getElementById("style").value || null,
+        document.getElementById("weather").value,
+        loadState().selectedColor,
+        gender
+      );
+      if (hasGeneratedRecommendations) {
+        runRecommendations();
+      }
+    });
+
     function toggleInCloset(id) {
       const state = loadState();
       const target = state.wardrobe.find(i => i.id === id);
@@ -1608,13 +1734,16 @@
 
     function renderWardrobe() {
       const state = loadState();
+      const selectedGender = document.getElementById("gender").value;
       const container = document.getElementById("wardrobeList");
-      if (!state.wardrobe.length) {
-        container.innerHTML = `<p class="muted">No items in your closet yet.</p>`;
+
+      const visibleWardrobe = state.wardrobe.filter(i => matchesGenderFilter(i, selectedGender));
+      if (!visibleWardrobe.length) {
+        container.innerHTML = `<p class="muted">No items in your closet for this wardrobe filter yet.</p>`;
         return;
       }
 
-      container.innerHTML = state.wardrobe.map(item => {
+      container.innerHTML = visibleWardrobe.map(item => {
         const isUnclassified = item.category === "unclassified";
         const available = item.in_closet !== false;
         const colorDef = COLOR_DEFINITIONS[item.color] || { label: item.color || "neutral", hex: "#e5e7eb" };
@@ -1623,6 +1752,7 @@
         const tagText = Array.isArray(item.style_tags) && item.style_tags.length
           ? ` · ${item.style_tags.join(", ")}`
           : "";
+        const fitLabel = item.gender === "female" ? "Women's" : item.gender === "male" ? "Men's" : "All";
 
         return `
           <div class="wardrobe-item ${available ? "" : "unavailable"} ${matched ? "color-match" : ""}">
@@ -1639,7 +1769,7 @@
                 ${isUnclassified ? `<span class="badge-unclassified">Needs Category</span>` : ""}
                 ${isExactAnchor ? `<span class="badge-match">Selected Color</span>` : matched ? `<span class="badge-match">Pairs Well</span>` : ""}
                 <div class="muted">
-                  <span class="swatch-dot" style="background:${colorDef.hex}; vertical-align:middle; margin-right:4px;"></span>${escapeHtml(colorDef.label)} · ${escapeHtml(item.category)} · formality ${item.formality}/5 · warmth ${item.warmth}/5${escapeHtml(tagText)}
+                  <span class="swatch-dot" style="background:${colorDef.hex}; vertical-align:middle; margin-right:4px;"></span>${escapeHtml(colorDef.label)} · ${escapeHtml(fitLabel)} · ${escapeHtml(item.category)} · formality ${item.formality}/5 · warmth ${item.warmth}/5${escapeHtml(tagText)}
                 </div>
               </div>
             </div>
@@ -1689,6 +1819,7 @@
       hasGeneratedRecommendations = true;
       const state = loadState();
       const req = {
+        gender: document.getElementById("gender").value,
         occasion: document.getElementById("occasion").value,
         location: document.getElementById("location").value,
         temp_range: document.getElementById("temperature").value,
@@ -1700,7 +1831,7 @@
       const result = generateOutfits(state.wardrobe, req, state.selectedColor);
       latestOutfits = result.outfits;
 
-      renderShopChips(req.occasion, req.preferred_style, req.weather_condition, state.selectedColor);
+      renderShopChips(req.occasion, req.preferred_style, req.weather_condition, state.selectedColor, req.gender);
 
       const styleBannerBlock = result.styleSpec
         ? `<div class="mt-12"><strong>${escapeHtml(result.styleSpec.label)} Style &amp; Brands to Explore:</strong> ${escapeHtml(result.styleSpec.direction)} Recommended labels: <em>${escapeHtml(result.styleSpec.brands.join(", "))}</em>.</div>`
@@ -1790,6 +1921,7 @@
       state.wardrobe.push({
         id: `item-${Date.now()}`,
         name: document.getElementById("itemName").value.trim(),
+        gender: document.getElementById("itemGender").value,
         category,
         color: document.getElementById("itemColor").value,
         in_closet: true,
@@ -1801,6 +1933,7 @@
 
       saveState(state);
       e.target.reset();
+      document.getElementById("itemGender").value = document.getElementById("gender").value;
       renderWardrobe();
       if (hasGeneratedRecommendations) {
         runRecommendations();
@@ -1810,7 +1943,7 @@
     renderColorWheel();
     renderWardrobe();
     renderSavedOutfits();
-    renderShopChips("job interview", null, "clear", loadState().selectedColor);
+    renderShopChips("job interview", null, "clear", loadState().selectedColor, document.getElementById("gender").value);
     syncLiveWeather(false);
   </script>
 </body>
