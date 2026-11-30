@@ -206,4 +206,649 @@
 
     .outfit-title {
       font-weight: 700;
-      font-size:
+      font-size: 0.98rem;
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .pill {
+      background: #eef2ff;
+      color: #1e40af;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .wardrobe-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .wardrobe-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+
+    .badge-unclassified {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .saved-item {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 0;
+      font-size: 0.86rem;
+    }
+
+    .saved-item:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>What To Wear</h1>
+      <p>Static MVP — Occasion dress-code guidance + closet outfit recommendations</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-secondary btn-sm" onclick="resetDemoData()">Reset Sample Closet</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="stack">
+      <section class="card">
+        <h2>1. Plan Your Outfit</h2>
+        <form id="recommendForm" class="grid-2">
+          <div>
+            <label for="occasion">Occasion</label>
+            <select id="occasion">
+              <option value="job interview" selected>Job Interview</option>
+              <option value="first day at work">First Day at Work</option>
+              <option value="wedding">Wedding</option>
+              <option value="trip">Trip</option>
+              <option value="casual dinner">Casual Dinner / Night Out</option>
+            </select>
+          </div>
+          <div>
+            <label for="location">Location</label>
+            <select id="location">
+              <option value="San Antonio" selected>San Antonio</option>
+              <option value="Austin">Austin</option>
+              <option value="Houston">Houston</option>
+              <option value="New York City">New York City</option>
+              <option value="Los Angeles">Los Angeles</option>
+            </select>
+          </div>
+          <div>
+            <label for="temperature">Temperature (°F)</label>
+            <select id="temperature">
+              <option value="50-59">50–59°F</option>
+              <option value="60-69">60–69°F</option>
+              <option value="70-79" selected>70–79°F</option>
+              <option value="80-89">80–89°F</option>
+              <option value="90-99">90–99°F</option>
+              <option value="100+">100°F+</option>
+            </select>
+          </div>
+          <div>
+            <label for="weather">Weather Condition</label>
+            <select id="weather">
+              <option value="clear" selected>Clear</option>
+              <option value="rain">Rain</option>
+              <option value="windy">Windy</option>
+              <option value="hot">Hot</option>
+              <option value="cold">Cold</option>
+            </select>
+          </div>
+          <div>
+            <label for="style">Preferred Style</label>
+            <select id="style">
+              <option value="" selected>Any Style</option>
+              <option value="classic">Classic</option>
+              <option value="minimalist">Minimalist</option>
+              <option value="relaxed">Relaxed</option>
+            </select>
+          </div>
+          <div>
+            <label for="setting">Outdoor or Indoor?</label>
+            <select id="setting">
+              <option value="indoor" selected>Indoor</option>
+              <option value="outdoor">Outdoor</option>
+              <option value="both">Both (Indoor &amp; Outdoor)</option>
+            </select>
+          </div>
+          <div style="grid-column: 1 / -1;" class="mt-12">
+            <button type="submit" class="btn-primary">Get Outfit Recommendations</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>2. Recommendations &amp; Dress Code</h2>
+        <div id="statusBanner"></div>
+        <div id="guidanceBox"></div>
+        <div id="outfitsList">
+          <p class="muted">Select your options above and click "Get Outfit Recommendations".</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3. Quick Feedback</h2>
+        <form id="feedbackForm" class="grid-2">
+          <div>
+            <label for="fbOption">Outfit Option #</label>
+            <input id="fbOption" type="number" min="1" max="5" value="1" />
+          </div>
+          <div>
+            <label for="fbAccepted">Accepted Outfit?</label>
+            <select id="fbAccepted">
+              <option value="true" selected>Yes — picked this outfit</option>
+              <option value="false">No — skipped</option>
+            </select>
+          </div>
+          <div>
+            <label for="fbFlagged">Flag as Inaccurate?</label>
+            <select id="fbFlagged">
+              <option value="false" selected>No</option>
+              <option value="true">Yes — inaccurate suggestion</option>
+            </select>
+          </div>
+          <div>
+            <label for="fbComment">Comment (optional)</label>
+            <input id="fbComment" type="text" placeholder="Too formal, great weather match, etc." />
+          </div>
+          <div style="grid-column: 1 / -1;" class="mt-12">
+            <button type="submit" class="btn-secondary">Submit Feedback</button>
+          </div>
+        </form>
+        <div id="feedbackStatus" class="mt-12"></div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="card">
+        <h2>Your Closet</h2>
+        <div id="wardrobeList" class="wardrobe-list"></div>
+
+        <h3 style="font-size:0.95rem; margin:18px 0 10px;">Add Clothing Item</h3>
+        <form id="addItemForm" class="grid-2">
+          <div>
+            <label for="itemName">Item Name</label>
+            <input id="itemName" type="text" placeholder="e.g., Navy Chinos" required />
+          </div>
+          <div>
+            <label for="itemCategory">Category</label>
+            <select id="itemCategory">
+              <option value="top">Top</option>
+              <option value="bottom">Bottom</option>
+              <option value="outerwear">Outerwear</option>
+              <option value="footwear">Footwear</option>
+              <option value="dress_or_suit">Dress or Suit</option>
+              <option value="accessory">Accessory</option>
+              <option value="unclassified">Unclassified (test fallback)</option>
+            </select>
+          </div>
+          <div>
+            <label for="itemFormality">Formality (1–5)</label>
+            <select id="itemFormality">
+              <option value="1">1 — Casual</option>
+              <option value="2">2 — Smart Casual</option>
+              <option value="3" selected>3 — Business Casual</option>
+              <option value="4">4 — Business Professional</option>
+              <option value="5">5 — Formal</option>
+            </select>
+          </div>
+          <div>
+            <label for="itemWarmth">Warmth (1–5)</label>
+            <select id="itemWarmth">
+              <option value="1">1 — Very Light / Hot</option>
+              <option value="2">2 — Light</option>
+              <option value="3" selected>3 — Medium</option>
+              <option value="4">4 — Warm / Brisk</option>
+              <option value="5">5 — Heavy / Cold</option>
+            </select>
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <label for="itemTags">Style Tags (comma-separated)</label>
+            <input id="itemTags" type="text" placeholder="classic, minimalist" />
+          </div>
+          <div style="grid-column: 1 / -1;" class="mt-12">
+            <button type="submit" class="btn-primary">Add to Closet</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Saved Outfits</h2>
+        <div id="savedOutfitsList"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "what_to_wear_mvp_v1";
+
+    const SEED_WARDROBE = [
+      { id: "item-1", name: "Crisp White Oxford Button-Down", category: "top", formality: 3, warmth: 3, style_tags: ["classic", "minimalist"], ai_confident: true },
+      { id: "item-2", name: "Charcoal Tailored Chinos", category: "bottom", formality: 3, warmth: 3, style_tags: ["classic", "minimalist"], ai_confident: true },
+      { id: "item-3", name: "Dark Brown Leather Loafers", category: "footwear", formality: 4, warmth: 3, style_tags: ["classic"], ai_confident: true },
+      { id: "item-4", name: "Navy Blazer", category: "outerwear", formality: 4, warmth: 3, style_tags: ["classic", "tailored"], ai_confident: true },
+      { id: "item-5", name: "Olive Knit Polo", category: "top", formality: 2, warmth: 2, style_tags: ["relaxed", "modern"], ai_confident: true },
+      { id: "item-6", name: "Light Gray Stretch Trousers", category: "bottom", formality: 3, warmth: 2, style_tags: ["minimalist", "relaxed"], ai_confident: true }
+    ];
+
+    const OCCASION_PROFILES = {
+      "job interview": {
+        label: "Business Casual to Business Professional",
+        targetFormality: 3,
+        guide: "Aim for polished and intentional. Traditional corporate or finance/legal settings often lean Business Professional, while modern offices and startups usually fit clean Business Casual."
+      },
+      "first day at work": {
+        label: "Smart to Business Casual",
+        targetFormality: 3,
+        guide: "Start slightly neat rather than overly casual so you can read the room on day one while staying comfortable."
+      },
+      "wedding": {
+        label: "Cocktail / Semi-Formal (Verify Invite)",
+        targetFormality: 5,
+        guide: "Unless the invitation specifies black tie or beach casual, semi-formal or cocktail is a reliable baseline—choose elevated pieces over everyday workwear or casual denim."
+      },
+      "trip": {
+        label: "Travel-Ready Smart Casual",
+        targetFormality: 2,
+        guide: "Prioritize comfort for transit plus easy adaptability once you arrive with versatile layers and dependable shoes."
+      },
+      "casual dinner": {
+        label: "Smart Casual",
+        targetFormality: 2,
+        guide: "Relaxed yet put-together—clean tops, well-fitting bottoms, and neat footwear work well without feeling overdressed."
+      }
+    };
+
+    const TEMP_RANGE_MAP = {
+      "50-59": {
+        warmth: 4,
+        note: "50–59°F is brisk—a mid-weight layer or jacket is helpful."
+      },
+      "60-69": {
+        warmth: 3,
+        note: "60–69°F is mild—breathable base layers with a light layer work well."
+      },
+      "70-79": {
+        warmth: 3,
+        note: "70–79°F is warm-mild—lightweight base pieces with an optional light layer work well."
+      },
+      "80-89": {
+        warmth: 2,
+        note: "80–89°F is warm—stick to lighter, breathable fabrics."
+      },
+      "90-99": {
+        warmth: 1,
+        note: "90–99°F is hot—keep fabrics lightweight and breathable."
+      },
+      "100+": {
+        warmth: 1,
+        note: "100°F+ is extreme heat—prioritize minimal, ultra-breathable fabrics."
+      }
+    };
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const initial = { wardrobe: SEED_WARDROBE, savedOutfits: [], feedback: [] };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+        return initial;
+      }
+      return JSON.parse(raw);
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function resetDemoData() {
+      const initial = { wardrobe: SEED_WARDROBE, savedOutfits: [], feedback: [] };
+      saveState(initial);
+      renderWardrobe();
+      renderSavedOutfits();
+      document.getElementById("statusBanner").innerHTML = `<div class="banner banner-info">Sample closet reset.</div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function resolveDressCode(occasion) {
+      const key = (occasion || "").trim().toLowerCase();
+      return OCCASION_PROFILES[key] || {
+        label: "Smart Casual",
+        targetFormality: 2,
+        guide: "Smart casual is a dependable starting point—neater than everyday loungewear while staying comfortable."
+      };
+    }
+
+    function resolveWeather(tempRange, condition, setting) {
+      const base = TEMP_RANGE_MAP[tempRange] || { warmth: 3, note: `${tempRange}°F selected.` };
+      const cond = (condition || "").toLowerCase();
+      const notes = [];
+
+      if (setting === "indoor") {
+        notes.push("indoor venue—keep a light removable layer handy in case of strong A/C");
+      } else if (setting === "outdoor") {
+        notes.push("outdoor setting—dress directly for the ambient temperature and elements");
+      } else {
+        notes.push("mixed indoor/outdoor setting—easy-to-remove layers give you the most flexibility");
+      }
+
+      if (cond.includes("rain") && setting !== "indoor") {
+        notes.push("avoid delicate/suede finishes and consider water-resistant layers");
+      }
+      if (cond.includes("wind") && setting !== "indoor") {
+        notes.push("favor structured layers over loose or billowy pieces");
+      }
+
+      return {
+        warmth: base.warmth,
+        summary: `${base.note} (${notes.join("; ")}).`
+      };
+    }
+
+    function scoreItem(item, targetFormality, targetWarmth, preferredStyle) {
+      let score = 10;
+      score -= Math.abs(Number(item.formality) - targetFormality) * 2.5;
+      score -= Math.abs(Number(item.warmth) - targetWarmth) * 1.5;
+      if (item.ai_confident) score += 1;
+      if (preferredStyle && Array.isArray(item.style_tags)) {
+        if (item.style_tags.some(t => t.toLowerCase() === preferredStyle.toLowerCase())) {
+          score += 2;
+        }
+      }
+      return score;
+    }
+
+    function generateOutfits(wardrobe, req) {
+      const profile = resolveDressCode(req.occasion);
+      const weather = resolveWeather(req.temp_range, req.weather_condition, req.setting);
+
+      const usable = wardrobe.filter(i => i.category !== "unclassified");
+      const unclassifiedCount = wardrobe.length - usable.length;
+
+      const byCat = (cat) =>
+        usable
+          .filter(i => i.category === cat)
+          .sort((a, b) =>
+            scoreItem(b, profile.targetFormality, weather.warmth, req.preferred_style) -
+            scoreItem(a, profile.targetFormality, weather.warmth, req.preferred_style)
+          );
+
+      const tops = byCat("top").slice(0, 4);
+      const bottoms = byCat("bottom").slice(0, 4);
+      const shoes = byCat("footwear").slice(0, 3);
+      const outerwear = byCat("outerwear");
+
+      const needsLayer =
+        weather.warmth >= 4 ||
+        (weather.warmth === 3 && req.setting !== "indoor") ||
+        (req.setting !== "indoor" &&
+          (req.weather_condition.toLowerCase().includes("rain") ||
+            req.weather_condition.toLowerCase().includes("wind")));
+
+      const settingLabel =
+        req.setting === "indoor"
+          ? "indoor"
+          : req.setting === "outdoor"
+          ? "outdoor"
+          : "indoor/outdoor";
+
+      const candidates = [];
+      const seen = new Set();
+
+      for (const top of tops) {
+        for (const bottom of bottoms) {
+          for (const shoe of shoes) {
+            const items = [top, bottom, shoe];
+            if (needsLayer && outerwear.length > 0) {
+              items.push(outerwear[candidates.length % outerwear.length]);
+            }
+            const key = items.map(i => i.id).sort().join("|");
+            if (seen.has(key)) continue;
+            seen.add(key);
+
+            const totalScore = items.reduce(
+              (acc, item) => acc + scoreItem(item, profile.targetFormality, weather.warmth, req.preferred_style),
+              0
+            );
+
+            candidates.push({
+              score: totalScore,
+              items,
+              title: `Option ${candidates.length + 1}: ${top.name} & ${bottom.name}`,
+              why: `Pairs ${top.name} with ${bottom.name} and ${shoe.name}${needsLayer && outerwear.length ? ` + ${items[items.length - 1].name}` : ""} for an ${settingLabel} ${profile.label.toLowerCase()} setting in ${req.location}.`
+            });
+          }
+        }
+      }
+
+      candidates.sort((a, b) => b.score - a.score);
+      const topThree = candidates.slice(0, 3).map((c, i) => ({
+        ...c,
+        title: `Option ${i + 1}: ${c.items[0].name} & ${c.items[1].name}`
+      }));
+
+      const warnings = [];
+      if (!topThree.length) {
+        warnings.push("Add at least one categorized top, bottom, and footwear item to generate complete outfits.");
+      }
+      if (unclassifiedCount > 0) {
+        warnings.push(`${unclassifiedCount} item(s) in your closet need manual categorization before they can be recommended.`);
+      }
+
+      return {
+        profile,
+        weather,
+        outfits: topThree,
+        warning: warnings.join(" ")
+      };
+    }
+
+    let latestOutfits = [];
+
+    function renderWardrobe() {
+      const state = loadState();
+      const container = document.getElementById("wardrobeList");
+      if (!state.wardrobe.length) {
+        container.innerHTML = `<p class="muted">No items in your closet yet.</p>`;
+        return;
+      }
+      container.innerHTML = state.wardrobe.map(item => {
+        const isUnclassified = item.category === "unclassified";
+        return `
+          <div class="wardrobe-item">
+            <div>
+              <strong>${escapeHtml(item.name)}</strong>
+              ${isUnclassified ? `<span class="badge-unclassified">Needs Category</span>` : ""}
+              <div class="muted">${escapeHtml(item.category)} · formality ${item.formality}/5 · warmth ${item.warmth}/5</div>
+            </div>
+            ${isUnclassified ? `<button class="btn-secondary btn-sm" onclick="categorizeItem('${escapeHtml(item.id)}')">Categorize</button>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function categorizeItem(id) {
+      const category = prompt("Enter category (top, bottom, outerwear, footwear, dress_or_suit, accessory):", "outerwear");
+      if (!category) return;
+      const formality = Number(prompt("Formality (1-5):", "3") || "3");
+      const warmth = Number(prompt("Warmth (1-5):", "3") || "3");
+
+      const state = loadState();
+      const target = state.wardrobe.find(i => i.id === id);
+      if (target) {
+        target.category = category.trim();
+        target.formality = formality;
+        target.warmth = warmth;
+        target.ai_confident = true;
+        saveState(state);
+        renderWardrobe();
+      }
+    }
+
+    function renderSavedOutfits() {
+      const state = loadState();
+      const container = document.getElementById("savedOutfitsList");
+      if (!state.savedOutfits.length) {
+        container.innerHTML = `<p class="muted">No saved outfits yet.</p>`;
+        return;
+      }
+      container.innerHTML = state.savedOutfits.map(o => `
+        <div class="saved-item">
+          <strong>${escapeHtml(o.title)}</strong>
+          <div class="muted">Occasion: ${escapeHtml(o.occasion)} · ${escapeHtml(o.item_names.join(", "))}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("recommendForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const state = loadState();
+      const req = {
+        occasion: document.getElementById("occasion").value,
+        location: document.getElementById("location").value,
+        temp_range: document.getElementById("temperature").value,
+        weather_condition: document.getElementById("weather").value,
+        preferred_style: document.getElementById("style").value || null,
+        setting: document.getElementById("setting").value
+      };
+
+      const result = generateOutfits(state.wardrobe, req);
+      latestOutfits = result.outfits;
+
+      document.getElementById("guidanceBox").innerHTML = `
+        <div class="banner banner-info">
+          <div><strong>Expected Formality:</strong> ${escapeHtml(result.profile.label)}</div>
+          <div class="mt-12">${escapeHtml(result.profile.guide)}</div>
+          <div class="mt-12"><strong>Weather &amp; Venue Note:</strong> ${escapeHtml(result.weather.summary)}</div>
+        </div>
+      `;
+
+      document.getElementById("statusBanner").innerHTML = result.warning
+        ? `<div class="banner banner-warn">${escapeHtml(result.warning)}</div>`
+        : "";
+
+      const listEl = document.getElementById("outfitsList");
+      if (!latestOutfits.length) {
+        listEl.innerHTML = `<p class="muted">No complete outfits could be formed yet.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = latestOutfits.map((o, idx) => `
+        <div class="outfit-card">
+          <div class="outfit-header">
+            <span class="outfit-title">${escapeHtml(o.title)}</span>
+            <button class="btn-secondary btn-sm" onclick="saveOutfit(${idx})">Save Outfit</button>
+          </div>
+          <div class="pill-list">
+            ${o.items.map(item => `<span class="pill">${escapeHtml(item.name)}</span>`).join("")}
+          </div>
+          <p style="margin:6px 0; font-size:0.88rem;">${escapeHtml(o.why)}</p>
+          <p class="muted" style="margin:4px 0 0;">Guidance only—adjust based on comfort and venue vibe.</p>
+        </div>
+      `).join("");
+    });
+
+    function saveOutfit(index) {
+      const outfit = latestOutfits[index];
+      if (!outfit) return;
+      const state = loadState();
+      const occasionSelect = document.getElementById("occasion");
+      const occasionLabel = occasionSelect.options[occasionSelect.selectedIndex].text;
+
+      state.savedOutfits.push({
+        id: `saved-${Date.now()}`,
+        occasion: occasionLabel,
+        title: outfit.title,
+        item_names: outfit.items.map(i => i.name)
+      });
+      saveState(state);
+      renderSavedOutfits();
+      document.getElementById("statusBanner").innerHTML = `
+        <div class="banner banner-success">Saved "${escapeHtml(outfit.title)}" to your saved outfits.</div>
+      `;
+    }
+
+    document.getElementById("addItemForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const state = loadState();
+      const category = document.getElementById("itemCategory").value;
+      const tags = document.getElementById("itemTags").value
+        .split(",")
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      state.wardrobe.push({
+        id: `item-${Date.now()}`,
+        name: document.getElementById("itemName").value.trim(),
+        category,
+        formality: Number(document.getElementById("itemFormality").value),
+        warmth: Number(document.getElementById("itemWarmth").value),
+        style_tags: tags,
+        ai_confident: category !== "unclassified"
+      });
+
+      saveState(state);
+      e.target.reset();
+      renderWardrobe();
+    });
+
+    document.getElementById("feedbackForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const state = loadState();
+      state.feedback.push({
+        occasion: document.getElementById("occasion").value,
+        option: Number(document.getElementById("fbOption").value) || null,
+        accepted: document.getElementById("fbAccepted").value === "true",
+        flagged_inaccurate: document.getElementById("fbFlagged").value === "true",
+        comment: document.getElementById("fbComment").value.trim() || null,
+        created_at: new Date().toISOString()
+      });
+      saveState(state);
+      document.getElementById("fbComment").value = "";
+      document.getElementById("feedbackStatus").innerHTML = `<div class="banner banner-success">Feedback saved locally.</div>`;
+    });
+
+    renderWardrobe();
+    renderSavedOutfits();
+  </script>
+</body>
+</html>
