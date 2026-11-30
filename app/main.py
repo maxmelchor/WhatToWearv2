@@ -62,3 +62,5 @@ def get_saved_outfits() -> list[SavedOutfit]:
 @app.post("/feedback", response_model=FeedbackEntry, status_code=201)
 def submit_feedback(entry: FeedbackEntry) -> FeedbackEntry:
     return store.record_feedback(entry)
+
+from fastapi.responses import FileResponse
