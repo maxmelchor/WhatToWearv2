@@ -289,6 +289,14 @@
       font-weight: 600;
       padding: 3px 9px;
       border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill.anchor-pill {
+      background: #dcebe2;
+      border-color: #88b39a;
     }
 
     .brand-note {
@@ -666,7 +674,7 @@
 
       <section class="card">
         <h2>3. Where to Purchase (Complete the Outfit)</h2>
-        <p class="muted" style="margin-top:0;">Search for missing pieces to round out your look, pick a price range, or click a style-matched suggestion below.</p>
+        <p class="muted" style="margin-top:0;">Search for missing pieces to round out your look, pick a price range, or click a style &amp; color-matched suggestion below.</p>
         <div id="suggestedShopChips" class="pill-list"></div>
         <form id="shopSearchForm" class="shop-controls">
           <div>
@@ -708,7 +716,7 @@
               <div class="neutral-row" id="neutralSwatches"></div>
             </div>
             <div class="pairing-box" id="colorPairingDetails">
-              <p class="muted" style="margin:0;">Click a color on the wheel (e.g., <strong>Green</strong> or <strong>Olive</strong>) to see complementary &amp; versatile bottom/shoe colors and prioritize them in your recommendations.</p>
+              <p class="muted" style="margin:0;">Click a color on the wheel (e.g., <strong>Olive</strong>, <strong>Navy</strong>, or <strong>Blue</strong>) to immediately update your outfit recommendations around that color and its complementary pairings.</p>
             </div>
           </div>
         </div>
@@ -937,6 +945,7 @@
     };
 
     let latestLiveWeatherNote = null;
+    let hasGeneratedRecommendations = false;
 
     function mapTempToRange(tempF) {
       if (tempF < 60) return "50-59";
@@ -990,8 +999,8 @@
         latestLiveWeatherNote = `Live in ${location}: ${tempF}°F, wind ${windMph} mph (${mappedCond})`;
         statusEl.innerHTML = `<strong>${escapeHtml(latestLiveWeatherNote)}</strong> — auto-applied below.`;
 
-        if (autoRunRecommendations) {
-          document.getElementById("recommendForm").dispatchEvent(new Event("submit"));
+        if (autoRunRecommendations || hasGeneratedRecommendations) {
+          runRecommendations();
         }
       } catch (err) {
         latestLiveWeatherNote = null;
@@ -1026,7 +1035,11 @@
       renderColorWheel();
       renderWardrobe();
       renderSavedOutfits();
-      document.getElementById("statusBanner").innerHTML = `<div class="banner banner-info">Sample closet reset with style-specific pieces.</div>`;
+      if (hasGeneratedRecommendations) {
+        runRecommendations();
+      } else {
+        document.getElementById("statusBanner").innerHTML = `<div class="banner banner-info">Sample closet reset with style-specific pieces.</div>`;
+      }
     }
 
     function escapeHtml(str) {
@@ -1067,6 +1080,7 @@
       saveState(state);
       renderColorWheel();
       renderWardrobe();
+      runRecommendations();
     }
 
     function clearSelectedColor() {
@@ -1075,6 +1089,7 @@
       saveState(state);
       renderColorWheel();
       renderWardrobe();
+      runRecommendations();
     }
 
     function renderColorWheel() {
@@ -1119,7 +1134,7 @@
 
       if (!selected || !COLOR_DEFINITIONS[selected]) {
         detailsEl.innerHTML = `
-          <p class="muted" style="margin:0;">Click a color on the wheel (e.g., <strong>Green</strong> or <strong>Olive</strong>) to see complementary &amp; versatile bottom/shoe colors and prioritize them in your recommendations.</p>
+          <p class="muted" style="margin:0;">Click a color on the wheel (e.g., <strong>Olive</strong>, <strong>Navy</strong>, or <strong>Blue</strong>) to immediately update your outfit recommendations around that color and its complementary pairings.</p>
         `;
         return;
       }
@@ -1192,26 +1207,19 @@
       const spec = COLOR_DEFINITIONS[selectedColor];
       const itemColor = (item.color || "").toLowerCase();
 
-      if (item.category === "top" || item.category === "outerwear") {
-        if (itemColor === selectedColor) return 4.0;
-        if (itemColor === spec.complement || spec.bottoms.includes(itemColor)) return 1.5;
-      }
-      if (item.category === "bottom") {
-        if (spec.bottoms.includes(itemColor)) return 3.5;
-        if (itemColor === spec.complement) return 2.5;
-      }
-      if (item.category === "footwear") {
-        if (spec.shoes.includes(itemColor)) return 3.5;
-        if (itemColor === spec.complement) return 2.5;
-      }
-      return 0;
+      if (itemColor === selectedColor) return 10.0;
+      if (item.category === "bottom" && spec.bottoms.includes(itemColor)) return 6.0;
+      if (item.category === "footwear" && spec.shoes.includes(itemColor)) return 6.0;
+      if (itemColor === spec.complement) return 5.5;
+      if (spec.bottoms.includes(itemColor) || spec.shoes.includes(itemColor)) return 3.0;
+      return -2.5;
     }
 
     function scoreItem(item, targetFormality, targetWarmth, preferredStyle, selectedColor) {
       let score = 10;
-      const formalityWeight = preferredStyle ? 1.35 : 2.5;
+      const formalityWeight = (preferredStyle || selectedColor) ? 1.2 : 2.5;
       score -= Math.abs(Number(item.formality) - targetFormality) * formalityWeight;
-      score -= Math.abs(Number(item.warmth) - targetWarmth) * 1.4;
+      score -= Math.abs(Number(item.warmth) - targetWarmth) * 1.2;
       if (item.ai_confident) score += 1;
       score += styleFitBonus(item, preferredStyle);
       score += colorFitBonus(item, selectedColor);
@@ -1229,16 +1237,16 @@
       const warmthSpread = Math.max(...warmths) - Math.min(...warmths);
 
       if (formalitySpread <= 1) {
-        comboBonus += 3.5;
+        comboBonus += 3.0;
         highlights.push("Balanced formality");
       } else if (formalitySpread >= 3) {
-        comboBonus -= 4.5;
+        comboBonus -= 4.0;
       }
 
       if (warmthSpread <= 1) {
-        comboBonus += 2.0;
+        comboBonus += 1.5;
       } else if (warmthSpread >= 3) {
-        comboBonus -= 3.5;
+        comboBonus -= 3.0;
       }
 
       const nonNeutrals = items
@@ -1247,7 +1255,7 @@
       const uniqueNonNeutrals = [...new Set(nonNeutrals)];
 
       if (uniqueNonNeutrals.length <= 1) {
-        comboBonus += 3.0;
+        comboBonus += 2.5;
         highlights.push("Clean neutral palette");
       } else if (uniqueNonNeutrals.length === 2) {
         const [c1, c2] = uniqueNonNeutrals;
@@ -1261,9 +1269,22 @@
         comboBonus -= 4.0;
       }
 
-      if (selectedColor && items.some(i => (i.color || "").toLowerCase() === selectedColor)) {
-        comboBonus += 2.5;
-        highlights.push(`${COLOR_DEFINITIONS[selectedColor]?.label || selectedColor} anchor`);
+      let hasSelectedAnchor = false;
+      if (selectedColor && COLOR_DEFINITIONS[selectedColor]) {
+        const spec = COLOR_DEFINITIONS[selectedColor];
+        hasSelectedAnchor = items.some(i => (i.color || "").toLowerCase() === selectedColor);
+        const hasComplementaryCompanion = items.some(i => {
+          const c = (i.color || "").toLowerCase();
+          return c !== selectedColor && (c === spec.complement || spec.bottoms.includes(c) || spec.shoes.includes(c));
+        });
+
+        if (hasSelectedAnchor) {
+          comboBonus += 14.0;
+          highlights.unshift(`${spec.label} anchor`);
+        }
+        if (hasComplementaryCompanion) {
+          comboBonus += 4.0;
+        }
       }
 
       if (preferredStyle) {
@@ -1282,6 +1303,7 @@
 
       return {
         bonus: comboBonus,
+        hasSelectedAnchor,
         badge: highlights.slice(0, 2).join(" · ") || "Coordinated set"
       };
     }
@@ -1290,6 +1312,7 @@
       const profile = resolveDressCode(req.occasion);
       const weather = resolveWeather(req.temp_range, req.weather_condition, req.setting);
       const styleSpec = req.preferred_style ? STYLE_PROFILES[req.preferred_style] : null;
+      const colorSpec = selectedColor ? COLOR_DEFINITIONS[selectedColor] : null;
 
       const inClosetItems = wardrobe.filter(i => i.in_closet !== false);
       const checkedOutCount = wardrobe.length - inClosetItems.length;
@@ -1304,12 +1327,24 @@
             scoreItem(a, profile.targetFormality, weather.warmth, req.preferred_style, selectedColor)
           );
 
-      const tops = byCat("top").slice(0, 5);
-      const bottoms = byCat("bottom").slice(0, 5);
-      const shoes = byCat("footwear").slice(0, 4);
-      const outerwear = byCat("outerwear").slice(0, 3);
+      const tops = byCat("top");
+      const bottoms = byCat("bottom");
+      const shoes = byCat("footwear");
+      const outerwear = byCat("outerwear");
+
+      const hasExactColorInCloset = Boolean(
+        selectedColor && usable.some(i => (i.color || "").toLowerCase() === selectedColor)
+      );
+      const selectedColorIsOuterwearOnly = Boolean(
+        selectedColor &&
+        outerwear.some(i => (i.color || "").toLowerCase() === selectedColor) &&
+        !tops.some(i => (i.color || "").toLowerCase() === selectedColor) &&
+        !bottoms.some(i => (i.color || "").toLowerCase() === selectedColor) &&
+        !shoes.some(i => (i.color || "").toLowerCase() === selectedColor)
+      );
 
       const needsLayer =
+        selectedColorIsOuterwearOnly ||
         weather.warmth >= 4 ||
         (weather.warmth === 3 && req.setting !== "indoor") ||
         (req.setting !== "indoor" &&
@@ -1325,11 +1360,11 @@
 
       const candidates = [];
       const seen = new Set();
-      const layerPool = needsLayer && outerwear.length > 0 ? outerwear : [null];
+      const layerPool = needsLayer && outerwear.length > 0 ? outerwear.slice(0, 4) : [null];
 
-      for (const top of tops) {
-        for (const bottom of bottoms) {
-          for (const shoe of shoes) {
+      for (const top of tops.slice(0, 6)) {
+        for (const bottom of bottoms.slice(0, 6)) {
+          for (const shoe of shoes.slice(0, 5)) {
             for (const layer of layerPool) {
               const items = layer ? [top, bottom, shoe, layer] : [top, bottom, shoe];
               const key = items.map(i => i.id).sort().join("|");
@@ -1344,15 +1379,25 @@
               const totalScore = itemSum + setEval.bonus;
 
               const extras = [];
-              if (styleSpec) extras.push(`${styleSpec.label} direction: ${styleSpec.direction}`);
-              if (selectedColor && COLOR_DEFINITIONS[selectedColor]) {
-                extras.push(`color-coordinated around ${COLOR_DEFINITIONS[selectedColor].label}`);
+              if (colorSpec) {
+                const compLabel = COLOR_DEFINITIONS[colorSpec.complement]?.label || colorSpec.complement;
+                const bottomLabels = colorSpec.bottoms.slice(0, 3).map(k => COLOR_DEFINITIONS[k]?.label || k).join(", ");
+                const shoeLabels = colorSpec.shoes.slice(0, 2).map(k => COLOR_DEFINITIONS[k]?.label || k).join(" or ");
+                if (setEval.hasSelectedAnchor) {
+                  extras.push(`Built around your ${colorSpec.label} piece and paired with wheel-matched ${bottomLabels} bottoms, ${shoeLabels} footwear, or a ${compLabel} accent.`);
+                } else {
+                  extras.push(`Styled for a ${colorSpec.label} palette using your closet's ${bottomLabels} bottoms and ${shoeLabels} shoes.`);
+                }
+              }
+              if (styleSpec) {
+                extras.push(`${styleSpec.label} direction: ${styleSpec.direction}`);
               }
               const extraNote = extras.length ? ` ${extras.join(" ")}` : "";
 
               candidates.push({
                 score: totalScore,
-                anchorPairKey: `${top.id}|${bottom.id}`,
+                hasSelectedAnchor: setEval.hasSelectedAnchor,
+                anchorPairKey: `${top.id}|${bottom.id}${layer ? `|${layer.id}` : ""}`,
                 items,
                 badge: setEval.badge,
                 why: `Pairs ${top.name} with ${bottom.name} and ${shoe.name}${layer ? ` + ${layer.name}` : ""} for an ${settingLabel} ${profile.label.toLowerCase()} setting in ${req.location}.${extraNote}`,
@@ -1363,7 +1408,12 @@
         }
       }
 
-      candidates.sort((a, b) => b.score - a.score);
+      candidates.sort((a, b) => {
+        if (hasExactColorInCloset && a.hasSelectedAnchor !== b.hasSelectedAnchor) {
+          return a.hasSelectedAnchor ? -1 : 1;
+        }
+        return b.score - a.score;
+      });
 
       const selectedOutfits = [];
       const usedAnchorPairs = new Set();
@@ -1384,12 +1434,15 @@
 
       const topThree = selectedOutfits.map((c, i) => ({
         ...c,
-        title: `Option ${i + 1}: ${c.items[0].name} & ${c.items[1].name}`
+        title: `Option ${i + 1}: ${c.items[0].name} & ${c.items[1].name}${c.items[3] ? ` + ${c.items[3].name}` : ""}`
       }));
 
       const warnings = [];
       if (!topThree.length) {
         warnings.push("Make sure at least one categorized top, bottom, and footwear item is checked as 'In Closet' to generate outfits.");
+      }
+      if (colorSpec && !hasExactColorInCloset) {
+        warnings.push(`You don't currently have a ${colorSpec.label} piece checked in your closet—showing your best closet combinations using its complementary & neutral palette (${colorSpec.bottoms.slice(0, 3).map(k => COLOR_DEFINITIONS[k]?.label).join(", ")}), or shop ${colorSpec.label} pieces below.`);
       }
       if (checkedOutCount > 0) {
         warnings.push(`${checkedOutCount} unchecked item(s) excluded from recommendations.`);
@@ -1402,6 +1455,8 @@
         profile,
         weather,
         styleSpec,
+        colorSpec,
+        hasExactColorInCloset,
         outfits: topThree,
         warning: warnings.join(" ")
       };
@@ -1465,10 +1520,18 @@
       `).join("");
     }
 
-    function renderShopChips(occasion, style, weather) {
+    function renderShopChips(occasion, style, weather, selectedColor) {
       const profile = resolveDressCode(occasion);
       const styleSpec = style ? STYLE_PROFILES[style] : null;
+      const colorSpec = selectedColor ? COLOR_DEFINITIONS[selectedColor] : null;
       const baseChips = styleSpec ? [...styleSpec.shopSuggestions] : [...profile.shopSuggestions];
+
+      if (colorSpec) {
+        const compLabel = (COLOR_DEFINITIONS[colorSpec.complement]?.label || colorSpec.complement).toLowerCase();
+        const baseLabel = colorSpec.label.toLowerCase();
+        baseChips.unshift(`${compLabel} loafers or sneakers`);
+        baseChips.unshift(`${baseLabel} button down or polo`);
+      }
 
       if (weather === "rain") baseChips.unshift("water resistant trench coat");
       if (weather === "cold") baseChips.unshift("wool overcoat");
@@ -1530,6 +1593,9 @@
         target.in_closet = !(target.in_closet !== false);
         saveState(state);
         renderWardrobe();
+        if (hasGeneratedRecommendations) {
+          runRecommendations();
+        }
       }
     }
 
@@ -1552,6 +1618,7 @@
         const isUnclassified = item.category === "unclassified";
         const available = item.in_closet !== false;
         const colorDef = COLOR_DEFINITIONS[item.color] || { label: item.color || "neutral", hex: "#e5e7eb" };
+        const isExactAnchor = available && state.selectedColor && (item.color || "").toLowerCase() === state.selectedColor;
         const matched = available && isColorWheelMatch(item, state.selectedColor);
         const tagText = Array.isArray(item.style_tags) && item.style_tags.length
           ? ` · ${item.style_tags.join(", ")}`
@@ -1570,7 +1637,7 @@
               <div>
                 <strong>${escapeHtml(item.name)}</strong>
                 ${isUnclassified ? `<span class="badge-unclassified">Needs Category</span>` : ""}
-                ${matched ? `<span class="badge-match">Color Match</span>` : ""}
+                ${isExactAnchor ? `<span class="badge-match">Selected Color</span>` : matched ? `<span class="badge-match">Pairs Well</span>` : ""}
                 <div class="muted">
                   <span class="swatch-dot" style="background:${colorDef.hex}; vertical-align:middle; margin-right:4px;"></span>${escapeHtml(colorDef.label)} · ${escapeHtml(item.category)} · formality ${item.formality}/5 · warmth ${item.warmth}/5${escapeHtml(tagText)}
                 </div>
@@ -1597,6 +1664,9 @@
         target.ai_confident = true;
         saveState(state);
         renderWardrobe();
+        if (hasGeneratedRecommendations) {
+          runRecommendations();
+        }
       }
     }
 
@@ -1615,8 +1685,8 @@
       `).join("");
     }
 
-    document.getElementById("recommendForm").addEventListener("submit", (e) => {
-      e.preventDefault();
+    function runRecommendations() {
+      hasGeneratedRecommendations = true;
       const state = loadState();
       const req = {
         occasion: document.getElementById("occasion").value,
@@ -1630,10 +1700,14 @@
       const result = generateOutfits(state.wardrobe, req, state.selectedColor);
       latestOutfits = result.outfits;
 
-      renderShopChips(req.occasion, req.preferred_style, req.weather_condition);
+      renderShopChips(req.occasion, req.preferred_style, req.weather_condition, state.selectedColor);
 
       const styleBannerBlock = result.styleSpec
         ? `<div class="mt-12"><strong>${escapeHtml(result.styleSpec.label)} Style &amp; Brands to Explore:</strong> ${escapeHtml(result.styleSpec.direction)} Recommended labels: <em>${escapeHtml(result.styleSpec.brands.join(", "))}</em>.</div>`
+        : "";
+
+      const colorBannerBlock = result.colorSpec
+        ? `<div class="mt-12"><strong>Color Wheel Focus (${escapeHtml(result.colorSpec.label)}):</strong> Pairing around ${escapeHtml(result.colorSpec.label)} with complementary <em>${escapeHtml(COLOR_DEFINITIONS[result.colorSpec.complement]?.label || result.colorSpec.complement)}</em> accents and <em>${escapeHtml(result.colorSpec.bottoms.map(k => COLOR_DEFINITIONS[k]?.label || k).join(", "))}</em> bottoms.</div>`
         : "";
 
       document.getElementById("guidanceBox").innerHTML = `
@@ -1641,6 +1715,7 @@
           <div><strong>Expected Formality:</strong> ${escapeHtml(result.profile.label)}</div>
           <div class="mt-12">${escapeHtml(result.profile.guide)}</div>
           <div class="mt-12"><strong>Weather &amp; Venue Note:</strong> ${escapeHtml(result.weather.summary)}</div>
+          ${colorBannerBlock}
           ${styleBannerBlock}
         </div>
       `;
@@ -1665,13 +1740,22 @@
             <button class="btn-secondary btn-sm" onclick="saveOutfit(${idx})">Save Outfit</button>
           </div>
           <div class="pill-list">
-            ${o.items.map(item => `<span class="pill">${escapeHtml(item.name)}</span>`).join("")}
+            ${o.items.map(item => {
+              const colorDef = COLOR_DEFINITIONS[item.color] || { hex: "#e5e7eb" };
+              const isAnchor = state.selectedColor && (item.color || "").toLowerCase() === state.selectedColor;
+              return `<span class="pill ${isAnchor ? "anchor-pill" : ""}"><span class="swatch-dot" style="background:${colorDef.hex};"></span>${escapeHtml(item.name)}</span>`;
+            }).join("")}
           </div>
           <p style="margin:6px 0; font-size:0.88rem;">${escapeHtml(o.why)}</p>
           ${o.brands ? `<div class="brand-note"><strong>Suggested Brands for This Look:</strong> ${escapeHtml(o.brands.join(" · "))}</div>` : ""}
           <p class="muted" style="margin:6px 0 0;">Guidance only—adjust based on comfort and venue vibe.</p>
         </div>
       `).join("");
+    }
+
+    document.getElementById("recommendForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runRecommendations();
     });
 
     function saveOutfit(index) {
@@ -1718,12 +1802,15 @@
       saveState(state);
       e.target.reset();
       renderWardrobe();
+      if (hasGeneratedRecommendations) {
+        runRecommendations();
+      }
     });
 
     renderColorWheel();
     renderWardrobe();
     renderSavedOutfits();
-    renderShopChips("job interview", null, "clear");
+    renderShopChips("job interview", null, "clear", loadState().selectedColor);
     syncLiveWeather(false);
   </script>
 </body>
