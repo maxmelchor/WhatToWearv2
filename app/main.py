@@ -64,3 +64,7 @@ def submit_feedback(entry: FeedbackEntry) -> FeedbackEntry:
     return store.record_feedback(entry)
 
 from fastapi.responses import FileResponse
+
+@app.get("/")
+def serve_ui() -> FileResponse:
+    return FileResponse("static/index.html")
