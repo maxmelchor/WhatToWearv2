@@ -62,15 +62,15 @@
     }
 
     main {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 24px auto;
       padding: 0 20px 48px;
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.12fr 0.88fr;
       gap: 20px;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 920px) {
       main {
         grid-template-columns: 1fr;
       }
@@ -116,7 +116,7 @@
       margin-bottom: 4px;
     }
 
-    input, select {
+    input[type="text"], select {
       width: 100%;
       padding: 8px 10px;
       border: 1px solid var(--border);
@@ -321,6 +321,97 @@
       font-size: 0.85rem;
     }
 
+    /* Color Wheel inside Your Closet */
+    .wheel-panel {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .wheel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .wheel-layout {
+      display: grid;
+      grid-template-columns: 156px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    @media (max-width: 520px) {
+      .wheel-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .wheel-svg-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .neutral-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .neutral-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      padding: 0;
+    }
+
+    .neutral-dot.active {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .wheel-segment {
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .wheel-segment:hover {
+      opacity: 0.85;
+    }
+
+    .pairing-box {
+      font-size: 0.83rem;
+    }
+
+    .swatch-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      margin: 2px 4px 2px 0;
+    }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      display: inline-block;
+    }
+
     .wardrobe-list {
       display: flex;
       flex-direction: column;
@@ -338,12 +429,47 @@
       align-items: center;
       gap: 10px;
       font-size: 0.86rem;
+      background: #fff;
+    }
+
+    .wardrobe-item.unavailable {
+      opacity: 0.55;
+      background: #f8fafc;
+    }
+
+    .wardrobe-item.color-match {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-check {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--accent);
     }
 
     .badge-unclassified {
       background: var(--warn-bg);
       color: var(--warn-text);
       font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .badge-match {
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 0.7rem;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
@@ -481,13 +607,32 @@
     <div class="stack">
       <section class="card">
         <h2>Your Closet</h2>
+
+        <!-- Interactive Color Wheel inside Your Closet -->
+        <div class="wheel-panel">
+          <div class="wheel-header">
+            <strong style="font-size:0.9rem;">Color Pairing Wheel</strong>
+            <button type="button" class="btn-secondary btn-sm" onclick="clearSelectedColor()">Clear Color</button>
+          </div>
+          <div class="wheel-layout">
+            <div class="wheel-svg-wrap">
+              <svg id="colorWheelSvg" width="144" height="144" viewBox="0 0 144 144" aria-label="Color Wheel"></svg>
+              <div class="neutral-row" id="neutralSwatches"></div>
+            </div>
+            <div class="pairing-box" id="colorPairingDetails">
+              <p class="muted" style="margin:0;">Click a color on the wheel (e.g., <strong>Green</strong> or <strong>Olive</strong>) to see complementary &amp; versatile bottom/shoe colors and prioritize them in your recommendations.</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="muted" style="margin:0 0 8px;">Check the items currently available in your closet to include them in recommendations:</p>
         <div id="wardrobeList" class="wardrobe-list"></div>
 
         <h3 style="font-size:0.95rem; margin:18px 0 10px;">Add Clothing Item</h3>
         <form id="addItemForm" class="grid-2">
           <div>
             <label for="itemName">Item Name</label>
-            <input id="itemName" type="text" placeholder="e.g., Navy Chinos" required />
+            <input id="itemName" type="text" placeholder="e.g., Forest Green Polo" required />
           </div>
           <div>
             <label for="itemCategory">Category</label>
@@ -499,6 +644,23 @@
               <option value="dress_or_suit">Dress or Suit</option>
               <option value="accessory">Accessory</option>
               <option value="unclassified">Unclassified (test fallback)</option>
+            </select>
+          </div>
+          <div>
+            <label for="itemColor">Primary Color</label>
+            <select id="itemColor">
+              <option value="white">White</option>
+              <option value="black">Black</option>
+              <option value="gray">Gray / Charcoal</option>
+              <option value="navy">Navy</option>
+              <option value="blue">Blue</option>
+              <option value="green">Green</option>
+              <option value="olive">Olive</option>
+              <option value="brown">Brown</option>
+              <option value="tan">Tan / Khaki</option>
+              <option value="burgundy">Burgundy / Red</option>
+              <option value="yellow">Yellow / Mustard</option>
+              <option value="purple">Purple</option>
             </select>
           </div>
           <div>
@@ -521,7 +683,7 @@
               <option value="5">5 — Heavy / Cold</option>
             </select>
           </div>
-          <div style="grid-column: 1 / -1;">
+          <div>
             <label for="itemTags">Style Tags (comma-separated)</label>
             <input id="itemTags" type="text" placeholder="classic, minimalist" />
           </div>
@@ -539,16 +701,41 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "what_to_wear_mvp_v1";
+    const STORAGE_KEY = "what_to_wear_mvp_v2";
     const SHOP_PROXY_URL = "https://wild-credit-30fe.maxmelchor4.workers.dev";
 
+    const COLOR_DEFINITIONS = {
+      red:      { label: "Red",      hex: "#dc2626", complement: "green",    bottoms: ["navy", "gray", "black", "tan"],    shoes: ["black", "brown", "white"] },
+      orange:   { label: "Rust / Orange", hex: "#ea580c", complement: "blue", bottoms: ["navy", "gray", "tan", "olive"],  shoes: ["brown", "tan", "white"] },
+      yellow:   { label: "Yellow / Mustard", hex: "#eab308", complement: "purple", bottoms: ["navy", "gray", "olive", "black"], shoes: ["brown", "white", "black"] },
+      olive:    { label: "Olive",    hex: "#65a30d", complement: "burgundy", bottoms: ["gray", "tan", "navy", "black"],    shoes: ["brown", "tan", "white", "burgundy"] },
+      green:    { label: "Green",    hex: "#16a34a", complement: "burgundy", bottoms: ["gray", "tan", "navy", "black"],    shoes: ["brown", "tan", "white", "burgundy"] },
+      teal:     { label: "Teal",     hex: "#0d9488", complement: "orange",   bottoms: ["gray", "tan", "navy", "white"],    shoes: ["brown", "tan", "white"] },
+      blue:     { label: "Blue",     hex: "#2563eb", complement: "orange",   bottoms: ["gray", "tan", "navy", "white"],    shoes: ["brown", "tan", "white", "black"] },
+      navy:     { label: "Navy",     hex: "#1e3a8a", complement: "tan",      bottoms: ["gray", "tan", "white", "olive"],   shoes: ["brown", "tan", "burgundy", "black"] },
+      purple:   { label: "Purple",   hex: "#7c3aed", complement: "yellow",   bottoms: ["gray", "black", "navy", "tan"],    shoes: ["black", "brown", "white"] },
+      burgundy: { label: "Burgundy", hex: "#881337", complement: "green",    bottoms: ["gray", "navy", "tan", "black"],    shoes: ["black", "brown", "tan"] },
+      white:    { label: "White",    hex: "#ffffff", complement: "navy",     bottoms: ["navy", "gray", "olive", "tan", "black"], shoes: ["brown", "tan", "black", "white"] },
+      gray:     { label: "Gray / Charcoal", hex: "#4b5563", complement: "burgundy", bottoms: ["navy", "black", "olive", "white"], shoes: ["black", "brown", "burgundy", "white"] },
+      black:    { label: "Black",    hex: "#111827", complement: "white",    bottoms: ["gray", "black", "tan", "olive"],   shoes: ["black", "white", "burgundy"] },
+      brown:    { label: "Brown",    hex: "#78350f", complement: "blue",     bottoms: ["navy", "tan", "gray", "olive", "white"], shoes: ["brown", "tan"] },
+      tan:      { label: "Tan / Khaki", hex: "#d6b88d", complement: "navy",  bottoms: ["navy", "olive", "blue", "white"],  shoes: ["brown", "tan", "white", "navy"] }
+    };
+
+    const WHEEL_SLICE_KEYS = [
+      "red", "orange", "yellow", "olive", "green",
+      "teal", "blue", "navy", "purple", "burgundy"
+    ];
+
+    const NEUTRAL_KEYS = ["white", "gray", "black", "brown", "tan"];
+
     const SEED_WARDROBE = [
-      { id: "item-1", name: "Crisp White Oxford Button-Down", category: "top", formality: 3, warmth: 3, style_tags: ["classic", "minimalist"], ai_confident: true },
-      { id: "item-2", name: "Charcoal Tailored Chinos", category: "bottom", formality: 3, warmth: 3, style_tags: ["classic", "minimalist"], ai_confident: true },
-      { id: "item-3", name: "Dark Brown Leather Loafers", category: "footwear", formality: 4, warmth: 3, style_tags: ["classic"], ai_confident: true },
-      { id: "item-4", name: "Navy Blazer", category: "outerwear", formality: 4, warmth: 3, style_tags: ["classic", "tailored"], ai_confident: true },
-      { id: "item-5", name: "Olive Knit Polo", category: "top", formality: 2, warmth: 2, style_tags: ["relaxed", "modern"], ai_confident: true },
-      { id: "item-6", name: "Light Gray Stretch Trousers", category: "bottom", formality: 3, warmth: 2, style_tags: ["minimalist", "relaxed"], ai_confident: true }
+      { id: "item-1", name: "Crisp White Oxford Button-Down", category: "top", color: "white", in_closet: true, formality: 3, warmth: 3, style_tags: ["classic", "minimalist"], ai_confident: true },
+      { id: "item-2", name: "Charcoal Tailored Chinos", category: "bottom", color: "gray", in_closet: true, formality: 3, warmth: 3, style_tags: ["classic", "minimalist"], ai_confident: true },
+      { id: "item-3", name: "Dark Brown Leather Loafers", category: "footwear", color: "brown", in_closet: true, formality: 4, warmth: 3, style_tags: ["classic"], ai_confident: true },
+      { id: "item-4", name: "Navy Blazer", category: "outerwear", color: "navy", in_closet: true, formality: 4, warmth: 3, style_tags: ["classic", "tailored"], ai_confident: true },
+      { id: "item-5", name: "Olive Knit Polo", category: "top", color: "olive", in_closet: true, formality: 2, warmth: 2, style_tags: ["relaxed", "modern"], ai_confident: true },
+      { id: "item-6", name: "Light Gray Stretch Trousers", category: "bottom", color: "gray", in_closet: true, formality: 3, warmth: 2, style_tags: ["minimalist", "relaxed"], ai_confident: true }
     ];
 
     const OCCASION_PROFILES = {
@@ -585,40 +772,28 @@
     };
 
     const TEMP_RANGE_MAP = {
-      "50-59": {
-        warmth: 4,
-        note: "50–59°F is brisk—a mid-weight layer or jacket is helpful."
-      },
-      "60-69": {
-        warmth: 3,
-        note: "60–69°F is mild—breathable base layers with a light layer work well."
-      },
-      "70-79": {
-        warmth: 3,
-        note: "70–79°F is warm-mild—lightweight base pieces with an optional light layer work well."
-      },
-      "80-89": {
-        warmth: 2,
-        note: "80–89°F is warm—stick to lighter, breathable fabrics."
-      },
-      "90-99": {
-        warmth: 1,
-        note: "90–99°F is hot—keep fabrics lightweight and breathable."
-      },
-      "100+": {
-        warmth: 1,
-        note: "100°F+ is extreme heat—prioritize minimal, ultra-breathable fabrics."
-      }
+      "50-59": { warmth: 4, note: "50–59°F is brisk—a mid-weight layer or jacket is helpful." },
+      "60-69": { warmth: 3, note: "60–69°F is mild—breathable base layers with a light layer work well." },
+      "70-79": { warmth: 3, note: "70–79°F is warm-mild—lightweight base pieces with an optional light layer work well." },
+      "80-89": { warmth: 2, note: "80–89°F is warm—stick to lighter, breathable fabrics." },
+      "90-99": { warmth: 1, note: "90–99°F is hot—keep fabrics lightweight and breathable." },
+      "100+":  { warmth: 1, note: "100°F+ is extreme heat—prioritize minimal, ultra-breathable fabrics." }
     };
 
     function loadState() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
-        const initial = { wardrobe: SEED_WARDROBE, savedOutfits: [] };
+        const initial = { wardrobe: SEED_WARDROBE, savedOutfits: [], selectedColor: null };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
         return initial;
       }
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      parsed.wardrobe = (parsed.wardrobe || []).map(item => ({
+        color: "white",
+        in_closet: true,
+        ...item
+      }));
+      return parsed;
     }
 
     function saveState(state) {
@@ -626,8 +801,9 @@
     }
 
     function resetDemoData() {
-      const initial = { wardrobe: SEED_WARDROBE, savedOutfits: [] };
+      const initial = { wardrobe: SEED_WARDROBE, savedOutfits: [], selectedColor: null };
       saveState(initial);
+      renderColorWheel();
       renderWardrobe();
       renderSavedOutfits();
       document.getElementById("statusBanner").innerHTML = `<div class="banner banner-info">Sample closet reset.</div>`;
@@ -639,6 +815,109 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    /* Color Wheel Rendering & Selection */
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = ((angleDeg - 90) * Math.PI) / 180.0;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+      };
+    }
+
+    function describeArcWedge(cx, cy, innerR, outerR, startAngle, endAngle) {
+      const p1 = polarToCartesian(cx, cy, outerR, endAngle);
+      const p2 = polarToCartesian(cx, cy, outerR, startAngle);
+      const p3 = polarToCartesian(cx, cy, innerR, startAngle);
+      const p4 = polarToCartesian(cx, cy, innerR, endAngle);
+      const largeArc = endAngle - startAngle <= 180 ? "0" : "1";
+      return [
+        "M", p1.x, p1.y,
+        "A", outerR, outerR, 0, largeArc, 0, p2.x, p2.y,
+        "L", p3.x, p3.y,
+        "A", innerR, innerR, 0, largeArc, 1, p4.x, p4.y,
+        "Z"
+      ].join(" ");
+    }
+
+    function selectWheelColor(colorKey) {
+      const state = loadState();
+      state.selectedColor = colorKey;
+      saveState(state);
+      renderColorWheel();
+      renderWardrobe();
+    }
+
+    function clearSelectedColor() {
+      const state = loadState();
+      state.selectedColor = null;
+      saveState(state);
+      renderColorWheel();
+      renderWardrobe();
+    }
+
+    function renderColorWheel() {
+      const state = loadState();
+      const selected = state.selectedColor;
+      const svg = document.getElementById("colorWheelSvg");
+      const neutralWrap = document.getElementById("neutralSwatches");
+      const detailsEl = document.getElementById("colorPairingDetails");
+
+      const cx = 72, cy = 72, innerR = 26, outerR = 66;
+      const step = 360 / WHEEL_SLICE_KEYS.length;
+
+      svg.innerHTML = WHEEL_SLICE_KEYS.map((key, idx) => {
+        const def = COLOR_DEFINITIONS[key];
+        const start = idx * step;
+        const end = start + step;
+        const isSelected = selected === key;
+        const isComp = selected && COLOR_DEFINITIONS[selected]?.complement === key;
+        const stroke = isSelected ? "#111827" : isComp ? "#1d4ed8" : "#ffffff";
+        const strokeWidth = isSelected ? 3 : isComp ? 2.5 : 1.5;
+        return `
+          <path
+            class="wheel-segment"
+            d="${describeArcWedge(cx, cy, innerR, outerR, start, end)}"
+            fill="${def.hex}"
+            stroke="${stroke}"
+            stroke-width="${strokeWidth}"
+            onclick="selectWheelColor('${key}')"
+          >
+            <title>${def.label}</title>
+          </path>
+        `;
+      }).join("") + `
+        <circle cx="${cx}" cy="${cy}" r="22" fill="${selected && COLOR_DEFINITIONS[selected] ? COLOR_DEFINITIONS[selected].hex : '#ffffff'}" stroke="#cbd5e1" stroke-width="1.5" />
+      `;
+
+      neutralWrap.innerHTML = NEUTRAL_KEYS.map(key => {
+        const def = COLOR_DEFINITIONS[key];
+        const active = selected === key ? "active" : "";
+        return `<button type="button" class="neutral-dot ${active}" style="background:${def.hex};" title="${def.label}" onclick="selectWheelColor('${key}')"></button>`;
+      }).join("");
+
+      if (!selected || !COLOR_DEFINITIONS[selected]) {
+        detailsEl.innerHTML = `
+          <p class="muted" style="margin:0;">Click a color on the wheel (e.g., <strong>Green</strong> or <strong>Olive</strong>) to see complementary &amp; versatile bottom/shoe colors and prioritize them in your recommendations.</p>
+        `;
+        return;
+      }
+
+      const info = COLOR_DEFINITIONS[selected];
+      const comp = COLOR_DEFINITIONS[info.complement];
+      const renderSwatches = (keys) =>
+        keys.map(k => {
+          const c = COLOR_DEFINITIONS[k];
+          return `<span class="swatch-tag"><span class="swatch-dot" style="background:${c.hex};"></span>${escapeHtml(c.label)}</span>`;
+        }).join("");
+
+      detailsEl.innerHTML = `
+        <div><strong>Selected Base:</strong> ${escapeHtml(info.label)}</div>
+        <div style="margin-top:4px;"><strong>Complementary Accent:</strong> ${renderSwatches([info.complement])}</div>
+        <div style="margin-top:4px;"><strong>Best Bottoms:</strong> ${renderSwatches(info.bottoms)}</div>
+        <div style="margin-top:4px;"><strong>Best Shoes:</strong> ${renderSwatches(info.shoes)}</div>
+      `;
     }
 
     function resolveDressCode(occasion) {
@@ -677,7 +956,27 @@
       };
     }
 
-    function scoreItem(item, targetFormality, targetWarmth, preferredStyle) {
+    function colorFitBonus(item, selectedColor) {
+      if (!selectedColor || !COLOR_DEFINITIONS[selectedColor]) return 0;
+      const spec = COLOR_DEFINITIONS[selectedColor];
+      const itemColor = (item.color || "").toLowerCase();
+
+      if (item.category === "top" || item.category === "outerwear") {
+        if (itemColor === selectedColor) return 4.0;
+        if (itemColor === spec.complement || spec.bottoms.includes(itemColor)) return 1.5;
+      }
+      if (item.category === "bottom") {
+        if (spec.bottoms.includes(itemColor)) return 3.5;
+        if (itemColor === spec.complement) return 2.5;
+      }
+      if (item.category === "footwear") {
+        if (spec.shoes.includes(itemColor)) return 3.5;
+        if (itemColor === spec.complement) return 2.5;
+      }
+      return 0;
+    }
+
+    function scoreItem(item, targetFormality, targetWarmth, preferredStyle, selectedColor) {
       let score = 10;
       score -= Math.abs(Number(item.formality) - targetFormality) * 2.5;
       score -= Math.abs(Number(item.warmth) - targetWarmth) * 1.5;
@@ -687,22 +986,25 @@
           score += 2;
         }
       }
+      score += colorFitBonus(item, selectedColor);
       return score;
     }
 
-    function generateOutfits(wardrobe, req) {
+    function generateOutfits(wardrobe, req, selectedColor) {
       const profile = resolveDressCode(req.occasion);
       const weather = resolveWeather(req.temp_range, req.weather_condition, req.setting);
 
-      const usable = wardrobe.filter(i => i.category !== "unclassified");
-      const unclassifiedCount = wardrobe.length - usable.length;
+      const inClosetItems = wardrobe.filter(i => i.in_closet !== false);
+      const checkedOutCount = wardrobe.length - inClosetItems.length;
+      const usable = inClosetItems.filter(i => i.category !== "unclassified");
+      const unclassifiedCount = inClosetItems.length - usable.length;
 
       const byCat = (cat) =>
         usable
           .filter(i => i.category === cat)
           .sort((a, b) =>
-            scoreItem(b, profile.targetFormality, weather.warmth, req.preferred_style) -
-            scoreItem(a, profile.targetFormality, weather.warmth, req.preferred_style)
+            scoreItem(b, profile.targetFormality, weather.warmth, req.preferred_style, selectedColor) -
+            scoreItem(a, profile.targetFormality, weather.warmth, req.preferred_style, selectedColor)
           );
 
       const tops = byCat("top").slice(0, 4);
@@ -739,15 +1041,19 @@
             seen.add(key);
 
             const totalScore = items.reduce(
-              (acc, item) => acc + scoreItem(item, profile.targetFormality, weather.warmth, req.preferred_style),
+              (acc, item) => acc + scoreItem(item, profile.targetFormality, weather.warmth, req.preferred_style, selectedColor),
               0
             );
+
+            const colorNote = selectedColor && COLOR_DEFINITIONS[selectedColor]
+              ? ` Color-coordinated around ${COLOR_DEFINITIONS[selectedColor].label}.`
+              : "";
 
             candidates.push({
               score: totalScore,
               items,
               title: `Option ${candidates.length + 1}: ${top.name} & ${bottom.name}`,
-              why: `Pairs ${top.name} with ${bottom.name} and ${shoe.name}${needsLayer && outerwear.length ? ` + ${items[items.length - 1].name}` : ""} for an ${settingLabel} ${profile.label.toLowerCase()} setting in ${req.location}.`
+              why: `Pairs ${top.name} with ${bottom.name} and ${shoe.name}${needsLayer && outerwear.length ? ` + ${items[items.length - 1].name}` : ""} for an ${settingLabel} ${profile.label.toLowerCase()} setting in ${req.location}.${colorNote}`
             });
           }
         }
@@ -761,7 +1067,10 @@
 
       const warnings = [];
       if (!topThree.length) {
-        warnings.push("Add at least one categorized top, bottom, and footwear item to generate complete outfits.");
+        warnings.push("Make sure at least one categorized top, bottom, and footwear item is checked as 'In Closet' to generate outfits.");
+      }
+      if (checkedOutCount > 0) {
+        warnings.push(`${checkedOutCount} unchecked item(s) excluded from recommendations.`);
       }
       if (unclassifiedCount > 0) {
         warnings.push(`${unclassifiedCount} item(s) in your closet need manual categorization before they can be recommended.`);
@@ -886,6 +1195,23 @@
       renderFilteredListings();
     });
 
+    function toggleInCloset(id) {
+      const state = loadState();
+      const target = state.wardrobe.find(i => i.id === id);
+      if (target) {
+        target.in_closet = !(target.in_closet !== false);
+        saveState(state);
+        renderWardrobe();
+      }
+    }
+
+    function isColorWheelMatch(item, selectedColor) {
+      if (!selectedColor || !COLOR_DEFINITIONS[selectedColor]) return false;
+      const spec = COLOR_DEFINITIONS[selectedColor];
+      const c = (item.color || "").toLowerCase();
+      return c === selectedColor || c === spec.complement || spec.bottoms.includes(c) || spec.shoes.includes(c);
+    }
+
     function renderWardrobe() {
       const state = loadState();
       const container = document.getElementById("wardrobeList");
@@ -893,14 +1219,31 @@
         container.innerHTML = `<p class="muted">No items in your closet yet.</p>`;
         return;
       }
+
       container.innerHTML = state.wardrobe.map(item => {
         const isUnclassified = item.category === "unclassified";
+        const available = item.in_closet !== false;
+        const colorDef = COLOR_DEFINITIONS[item.color] || { label: item.color || "neutral", hex: "#e5e7eb" };
+        const matched = available && isColorWheelMatch(item, state.selectedColor);
+
         return `
-          <div class="wardrobe-item">
-            <div>
-              <strong>${escapeHtml(item.name)}</strong>
-              ${isUnclassified ? `<span class="badge-unclassified">Needs Category</span>` : ""}
-              <div class="muted">${escapeHtml(item.category)} · formality ${item.formality}/5 · warmth ${item.warmth}/5</div>
+          <div class="wardrobe-item ${available ? "" : "unavailable"} ${matched ? "color-match" : ""}">
+            <div class="item-left">
+              <input
+                type="checkbox"
+                class="item-check"
+                ${available ? "checked" : ""}
+                title="Mark whether this item is currently in your closet"
+                onchange="toggleInCloset('${escapeHtml(item.id)}')"
+              />
+              <div>
+                <strong>${escapeHtml(item.name)}</strong>
+                ${isUnclassified ? `<span class="badge-unclassified">Needs Category</span>` : ""}
+                ${matched ? `<span class="badge-match">Color Match</span>` : ""}
+                <div class="muted">
+                  <span class="swatch-dot" style="background:${colorDef.hex}; vertical-align:middle; margin-right:4px;"></span>${escapeHtml(colorDef.label)} · ${escapeHtml(item.category)} · formality ${item.formality}/5 · warmth ${item.warmth}/5
+                </div>
+              </div>
             </div>
             ${isUnclassified ? `<button class="btn-secondary btn-sm" onclick="categorizeItem('${escapeHtml(item.id)}')">Categorize</button>` : ""}
           </div>
@@ -953,7 +1296,7 @@
         setting: document.getElementById("setting").value
       };
 
-      const result = generateOutfits(state.wardrobe, req);
+      const result = generateOutfits(state.wardrobe, req, state.selectedColor);
       latestOutfits = result.outfits;
 
       renderShopChips(req.occasion, req.preferred_style, req.weather_condition);
@@ -1024,6 +1367,8 @@
         id: `item-${Date.now()}`,
         name: document.getElementById("itemName").value.trim(),
         category,
+        color: document.getElementById("itemColor").value,
+        in_closet: true,
         formality: Number(document.getElementById("itemFormality").value),
         warmth: Number(document.getElementById("itemWarmth").value),
         style_tags: tags,
@@ -1035,6 +1380,7 @@
       renderWardrobe();
     });
 
+    renderColorWheel();
     renderWardrobe();
     renderSavedOutfits();
     renderShopChips("job interview", null, "clear");
