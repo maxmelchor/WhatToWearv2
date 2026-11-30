@@ -3,23 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>What To Wear — Static MVP</title>
+  <title>What To Wear</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f5f0e6;
       --card: #fdfbf7;
       --surface-soft: #f7f2e8;
       --input-bg: #fffdf9;
-      --text: #1f1d1a;
-      --muted: #665f55;
+      --header-bg: #3d2c1e;
+      --header-border: #2a1e14;
+      --text: #1f3d2e;
+      --muted: #58695e;
       --border: #e4dccf;
-      --accent: #1d4ed8;
-      --accent-hover: #1e40af;
-      --accent-soft: #eef3fb;
-      --success-bg: #ebf7f0;
-      --success-text: #065f46;
+      --accent: #1f3d2e;
+      --accent-hover: #152b20;
+      --accent-soft: #ebf3ee;
+      --success-bg: #e7f4ec;
+      --success-text: #164e33;
       --warn-bg: #fdf5e2;
-      --warn-text: #92400e;
+      --warn-text: #8a4b14;
+      --font-display: "Playfair Display", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     * {
@@ -28,16 +35,17 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
     }
 
     header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
+      background: var(--header-bg);
+      color: #fdfbf7;
+      border-bottom: 3px solid var(--header-border);
+      padding: 18px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -47,20 +55,33 @@
 
     header h1 {
       margin: 0;
-      font-size: 1.25rem;
+      font-family: var(--font-display);
+      font-size: 1.65rem;
       font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #fdfbf7;
     }
 
     header p {
-      margin: 2px 0 0;
+      margin: 3px 0 0;
       font-size: 0.875rem;
-      color: var(--muted);
+      color: #e2d8c8;
     }
 
     .header-actions {
       display: flex;
       gap: 8px;
       align-items: center;
+    }
+
+    header .btn-secondary {
+      background: rgba(253, 251, 247, 0.14);
+      color: #fdfbf7;
+      border: 1px solid rgba(253, 251, 247, 0.25);
+    }
+
+    header .btn-secondary:hover {
+      background: rgba(253, 251, 247, 0.24);
     }
 
     main {
@@ -89,13 +110,20 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 20px;
-      box-shadow: 0 1px 3px rgba(45, 36, 22, 0.04);
+      box-shadow: 0 1px 3px rgba(45, 36, 22, 0.05);
     }
 
     .card h2 {
       margin: 0 0 14px;
-      font-size: 1.05rem;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
       font-weight: 700;
+      color: var(--text);
+    }
+
+    .card h3 {
+      font-family: var(--font-display);
+      color: var(--text);
     }
 
     .grid-2 {
@@ -123,6 +151,7 @@
       padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
+      font-family: var(--font-sans);
       font-size: 0.9rem;
       color: var(--text);
       background: var(--input-bg);
@@ -133,6 +162,7 @@
       border: none;
       border-radius: 8px;
       padding: 9px 14px;
+      font-family: var(--font-sans);
       font-size: 0.875rem;
       font-weight: 600;
       transition: background 0.15s ease;
@@ -140,7 +170,7 @@
 
     .btn-primary {
       background: var(--accent);
-      color: #fff;
+      color: #fdfbf7;
     }
 
     .btn-primary:hover {
@@ -181,6 +211,7 @@
 
     .weather-bar a {
       color: var(--accent);
+      font-weight: 600;
       text-decoration: none;
     }
 
@@ -193,8 +224,8 @@
 
     .banner-info {
       background: var(--accent-soft);
-      border: 1px solid #c7d6f2;
-      color: #1e3a8a;
+      border: 1px solid #c3d8cb;
+      color: var(--text);
     }
 
     .banner-warn {
@@ -228,12 +259,13 @@
     .outfit-title {
       font-weight: 700;
       font-size: 0.98rem;
+      color: var(--text);
     }
 
     .harmony-tag {
       display: inline-block;
       background: var(--success-bg);
-      color: #065f46;
+      color: var(--success-text);
       border: 1px solid #b5dfc8;
       font-size: 0.74rem;
       font-weight: 600;
@@ -250,8 +282,9 @@
     }
 
     .pill {
-      background: #e7edf8;
-      color: #1e40af;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid #c8dcd0;
       font-size: 0.78rem;
       font-weight: 600;
       padding: 3px 9px;
@@ -260,7 +293,7 @@
 
     .brand-note {
       background: var(--card);
-      border-left: 3px solid var(--accent);
+      border-left: 3px solid var(--header-bg);
       padding: 6px 10px;
       border-radius: 4px;
       font-size: 0.82rem;
@@ -269,9 +302,9 @@
     }
 
     .chip-btn {
-      background: #e7edf8;
-      color: #1e40af;
-      border: 1px solid #c7d2fe;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid #bfd4c7;
       border-radius: 999px;
       padding: 5px 11px;
       font-size: 0.78rem;
@@ -279,7 +312,7 @@
     }
 
     .chip-btn:hover {
-      background: #dbeafe;
+      background: #dcebe2;
     }
 
     .shop-controls {
@@ -348,7 +381,7 @@
       text-align: center;
       text-decoration: none;
       background: var(--accent);
-      color: #fff;
+      color: #fdfbf7;
       padding: 6px 10px;
       border-radius: 6px;
       font-size: 0.78rem;
@@ -481,8 +514,8 @@
     }
 
     .wardrobe-item.color-match {
-      border-color: #93c5fd;
-      background: #f2f6fc;
+      border-color: #88b39a;
+      background: #f1f7f3;
     }
 
     .item-left {
@@ -510,8 +543,9 @@
     }
 
     .badge-match {
-      background: #dbeafe;
-      color: #1e40af;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid #bfd4c7;
       font-size: 0.7rem;
       font-weight: 700;
       padding: 2px 7px;
@@ -534,7 +568,7 @@
   <header>
     <div>
       <h1>What To Wear</h1>
-      <p>Static MVP — Live weather sync + multi-piece style &amp; color-aware closet recommendations</p>
+      <p>Occasion dress-code guidance + live weather &amp; style-aware closet recommendations</p>
     </div>
     <div class="header-actions">
       <button class="btn-secondary btn-sm" onclick="resetDemoData()">Reset Sample Closet</button>
@@ -682,7 +716,7 @@
         <p class="muted" style="margin:0 0 8px;">Check the items currently available in your closet to include them in recommendations:</p>
         <div id="wardrobeList" class="wardrobe-list"></div>
 
-        <h3 style="font-size:0.95rem; margin:18px 0 10px;">Add Clothing Item</h3>
+        <h3 style="font-size:1.02rem; margin:18px 0 10px;">Add Clothing Item</h3>
         <form id="addItemForm" class="grid-2">
           <div>
             <label for="itemName">Item Name</label>
@@ -1059,7 +1093,7 @@
         const end = start + step;
         const isSelected = selected === key;
         const isComp = selected && COLOR_DEFINITIONS[selected]?.complement === key;
-        const stroke = isSelected ? "#1f1d1a" : isComp ? "#1d4ed8" : "#fdfbf7";
+        const stroke = isSelected ? "#3d2c1e" : isComp ? "#1f3d2e" : "#fdfbf7";
         const strokeWidth = isSelected ? 3 : isComp ? 2.5 : 1.5;
         return `
           <path
